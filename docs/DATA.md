@@ -1,0 +1,98 @@
+# Data
+
+The code repository contains a scored replay and concept illustrations. Neural recordings, source cards, model weights, precomputed features and test fixtures stay in a separate bundle. The tables describe the local validation bundle.
+
+## 1. What the model reads
+
+A recording enters as a tensor `trials × sensors × samples` together with a **source card** that describes the sensors.
+One trial is the response to one presentation of one image, cut from image onset.
+
+| Signal | `signal_type` | Sampling rate | Window after onset | Samples | Time patches | Preparation of a trial |
+|---|---|---|---|---|---|---|
+| EEG | `eeg` | 250 Hz | 0 to 1 s | 250 | 10 × 100 ms | epoch −0.2 to 1 s, baseline before onset, channels whitened per session with the covariance of post-stimulus samples |
+| MEG | `meg` | 200 Hz | 0 to 1 s | 200 | 10 × 100 ms | epochs as released with THINGS-MEG, with Euclidean alignment per participant (the card's `alignment` matrix, applied by the model) |
+| MUA | `mua` | 1 kHz | 0 to 200 ms | 200 | 10 × 20 ms | multi-unit activity envelope, baseline of the 100 ms before onset removed per trial |
+| LFP | `lfp` | 500 Hz | 0 to 298 ms | 150 | 10 × 30 ms | low-pass 150 Hz, line noise at 50, 100 and 150 Hz removed, baseline removed per trial |
+| fMRI | `fmri` | none | none | 1 | 256 cortical patches | one response amplitude per voxel and trial (single-trial estimates) |
+
+For shorter windows, pass a `valid` mask that is `False` where a sample, a sensor or a stretch of time is
+missing. Time patches without data are left out by the read-out. The scale of the input is handled inside the model
+(EEG is divided by a fixed reference, the other signals by the root mean square of the trial), so do not z-score trials
+yourself.
+
+Every quantity that is fitted to data (whitening and alignment matrices, sensor metadata) is estimated without image
+labels, from the individual's own recordings.
+
+## 2. Source cards
+
+`neuroplato.Source.from_npz` reads a card of plain arrays with pickle disabled. C denotes sensors and V denotes voxels.
+
+| Field | Shape | Meaning |
+|---|---|---|
+| `signal_type`, `group`, `name` | strings | signal type, dataset group used for image pooling, and public name |
+| `sens_xyz` | C × 3 | sensor position: head coordinates for EEG and MEG, array position for electrodes, MNI coordinates for voxels (all scaled to about ±1) |
+| `sens_ori` | C × 3 | sensor orientation for MEG, zeros otherwise |
+| `sens_grid` | C × 2 | position of an electrode on its array (MUA, LFP) |
+| `sens_kind` | C | 0 EEG electrode, 1 MEG sensor, 2 / 3 / 4 electrode in V1 / V4 / IT |
+| `sens_erp` | C × 12 | label-free response profile: mean response per time patch over unlabelled trials (10 numbers) and two scale features |
+| `sens_tune` | C × 340 | tuning fingerprint of the sensor, available only for EEG and MEG individuals that were part of training |
+| `sens_streams`, `sens_prf` | V × 8 each | fMRI: visual stream and retinotopic region of the voxel (one-hot) |
+| `sens_fc` | V × 270 | fMRI: fingerprint of the voxel's response profile |
+| `alignment` | C × C | optional whitening matrix applied before the tokenizer (`neuroplato.euclidean_alignment`) |
+
+The 21 source cards describe 17 people and two macaques. Each macaque has separate MUA and LFP cards. `model.sources()` lists the available identifiers. `model.source("things-meg/sub-01")` loads a card. Keep the exact channel or voxel ordering of that card.
+
+For THINGS-MEG the example epoch has **201 samples**, including the endpoint. The tokenizer normalizes the full supplied signal and takes 10 patches of 20 samples. The default generated response has **200 samples**. Passing `samples=201` pads the last position with zero for comparison with the reference layout. It does not predict an additional time point. Scoring drops incomplete bins.
+
+For a new recording, the sensor geometry and the appropriate metadata must already be available. Raw-data preprocessing pipelines are outside this inference package. For fMRI, the shared projection alone cannot reproduce a missing participant-specific projection.
+
+## Example recordings
+
+The validation bundle holds nine example files. Each file has presentations of a subset of images, a full candidate gallery of image embeddings, trial labels and the measured mean response in scoring bins. `neuroplato examples` reads the index. `load_example` loads the selected file on demand.
+
+| Example ID | Queries × repeats | Candidates | Channels or voxels | Samples | Size |
+|:--|--:|--:|--:|--:|--:|
+| `things-eeg2/sub-01` | 24 × 80 | 200 | 63 | 250 | 62.7 MB |
+| `things-meg/sub-01` | 24 × 12 | 200 | 271 | 201 | 38.3 MB |
+| `things-meg/sub-02` | 24 × 12 | 200 | 271 | 201 | 38.3 MB |
+| `things-fmri/sub-01` | 48 × 12 | 100 | 17,153 | 1 | 43.4 MB |
+| `things-fmri/sub-02` | 48 × 12 | 100 | 18,155 | 1 | 46.0 MB |
+| `tvsd-mua/monkey-F` | 24 × 8 | 100 | 1,024 | 200 | 83.3 MB |
+| `tvsd-mua/monkey-N` | 24 × 8 | 100 | 960 | 200 | 78.1 MB |
+| `tvsd-lfp/monkey-F` | 24 × 8 | 100 | 1,024 | 150 | 65.8 MB |
+| `tvsd-lfp/monkey-N` | 24 × 8 | 100 | 960 | 150 | 61.8 MB |
+
+The validation extracts store trials and measured means as float16. The loader converts them to float32 and exposes a validity mask where needed. Set `valid=ex.mask` when embedding the full set of trials. Use the same selection on the mask when subsetting trials. Scoring averages groups of 5 EEG, 4 MEG, 10 MUA or 5 LFP samples. Each fMRI voxel contributes one value per image.
+
+The full THINGS-MEG gallery shares 100 test images with THINGS-fMRI and TVSD. THINGS-EEG2 has a distinct test set. Align recordings by experimental image ID, never by row position or illustrated concept. The demo scores the intersection of the source queries and the target gallery.
+
+## Offline replay
+
+[The replay](../demo/replay.html) uses `demo/results.js`. For each of the 24 EEG queries, the saved record gives a concept label and 80 successive pooling results. Each result contains the one-based rank of the target and the five nearest concept labels with their cosine similarities rounded to three decimals. Ties in displayed scores can follow rounding. Ranking used the full scores.
+
+The results were calculated from THINGS-EEG2 sub-01. Each presentation was embedded and normalized before averaging. The line chart counts correct first choices across the queries. The offline files contain no trial arrays, source cards, model parameters, neural embeddings or image feature grids.
+
+## Sources and terms
+
+The base study covers 12 datasets, counting THINGS-MEG and THINGS-fMRI separately. Only the first three rows below contribute example recordings to the local validation bundle. Researchers should obtain full datasets from the original providers. Each source governs its own files.
+
+| Dataset | Recording | Source terms and access |
+|:--|:--|:--|
+| [THINGS-EEG2](https://osf.io/3jk45/) | EEG | CC BY 4.0 for the recordings. Original stimulus images are excluded. [Gifford et al., 2022](https://doi.org/10.1016/j.neuroimage.2022.119754) |
+| [THINGS-data](https://doi.org/10.25452/figshare.plus.c.6161151) | MEG and fMRI | CC0 1.0 for the corresponding recordings. [Hebart et al., 2023](https://doi.org/10.7554/eLife.82580) |
+| [TVSD](https://doi.gin.g-node.org/10.12751/g-node.hc7zlv/) | Macaque MUA and LFP | CC BY 4.0. Papale and Roelfsema, *THINGS Ventral-stream Spiking Dataset*, 2024 |
+| [Alljoined-1.6M](https://huggingface.co/datasets/Alljoined/Alljoined-1.6M) | EEG | CC BY-NC-SA 4.0 on the dataset card |
+| [THINGS-EEG1](https://openneuro.org/datasets/ds003825) | EEG | CC0 on OpenNeuro. Check the specific distribution when using a mirror. |
+| [Active Visual Semantics](https://www.kietzmannlab.uni-osnabrueck.de/avs/data_access.html) | MEG | CC BY 4.0, with additional attribution and ethical-use guidance. Scene images have separate terms. |
+| [Natural Scenes Dataset](https://naturalscenesdataset.org/NSD_Data_Manual_v1.5.pdf#page=18) | fMRI | NSD Data Sharing and Usage Agreement. Participants’ files and dataset components are excluded. |
+| [CNeuroMod-THINGS](https://docs.cneuromod.ca/contents/license.html) | fMRI | CC0 for openly released participants. Access to sub-04 requires a separate agreement. |
+| [LAION-fMRI](https://laion-fmri.hebartlab.com/faq.html) | fMRI | CC0 for fMRI and derivatives. Stimuli are subject to a separate data use agreement and are excluded. |
+| [BOLD5000](https://bold5000-dataset.github.io/website/terms.html) | fMRI | CC0 for fMRI. Images and original annotations have separate terms. |
+| [Caption Scene Dataset](https://github.com/lishurui0612/caption_scene_dataset) | fMRI | Access the data through the linked Science Data Bank record. The companion repository uses CC BY-NC-ND 4.0. Confirm the terms of the data files separately. |
+
+### Illustrations and attribution
+
+- **THINGS and THINGSplus.** [Hebart et al., 2019](https://doi.org/10.1371/journal.pone.0223792) supplied the stimulus concepts. The experimental photographs are excluded. The pictures in `demo/concepts/`, `examples/images/` and the demo gallery are display copies of the [THINGSplus CC0 subset](https://things-initiative.org/) from [Stoinski, Perkuhn and Hebart, 2024](https://doi.org/10.3758/s13428-023-02110-8). Some were resized and recompressed. They illustrate the concepts, and were never substituted for the test gallery in scoring.
+- **Derived displays.** EEG ranks and response visualizations use the source datasets credited above. The examples select test trials, normalize responses, pool repetitions or time bins and display predictions next to measured responses. The scores, maps and animations were computed for this project. The data providers do not endorse the model.
+- **Licenses.** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) · [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) · [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/). The code license does not relicense data or third-party assets.
+- **Vision encoder.** New images use the separately distributed OpenCLIP ViT-H/14 encoder in [IP-Adapter](https://huggingface.co/h94/IP-Adapter/tree/main/models/image_encoder). Check that distribution’s terms before reuse.

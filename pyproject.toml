@@ -1,0 +1,33 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "neuroplato"
+version = "0.1.0"
+description = "NeuroPlato: a multimodal foundation model of visual brain responses (inference code)"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = [
+  "torch>=2.2",
+  "numpy>=1.24",
+  "safetensors>=0.4",
+  "huggingface_hub>=0.34",
+]
+
+[project.optional-dependencies]
+demo = ["gradio>=6.0", "plotly>=5.20", "pillow>=10"]
+vision = ["transformers>=4.44", "pillow>=10"]
+dev = ["pytest>=8"]
+all = ["neuroplato[demo,vision,dev]"]
+
+[project.scripts]
+neuroplato = "neuroplato.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/neuroplato"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

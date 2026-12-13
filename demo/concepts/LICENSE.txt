@@ -1,0 +1,7 @@
+The 24 JPEGs in this directory are resized illustrations from the THINGSplus
+CC0 picture collection by Laura M. Stoinski, Jonas Perkuhn and Martin N. Hebart.
+https://doi.org/10.3758/s13428-023-02110-8
+https://creativecommons.org/publicdomain/zero/1.0/
+
+These are different photographs of the same concepts as the stimuli.
+See ../../docs/DATA.md for the separate sources of the neural results.

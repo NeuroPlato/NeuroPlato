@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeuroPlato · EEG retrieval replay</title>
+<style>
+:root{--ink:#192121;--blue:#205ebb;--paper:#f8f8f4;--line:#d7dad5;--muted:#566160;--pink:#a12f7d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.4 "Avenir Next",Helvetica,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1140px;margin:auto;padding:24px clamp(18px,4.5vw,56px)}
+header,.rail,.set,.row,.control,.tags{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-bottom:1px solid var(--ink);padding-bottom:18px}
+header img{width:185px}
+small,.label,summary,.stat{font:500 12px/1.4 "SFMono-Regular",Consolas,monospace;letter-spacing:.065em;text-transform:uppercase}
+small,.label{color:var(--muted)}
+header small{color:var(--blue);text-align:right}
+h1{font:normal clamp(34px,4.7vw,55px)/1.06 Georgia,serif;letter-spacing:-.044em;margin:27px 0 10px}
+p{margin:0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr 1.1fr 1.15fr;gap:26px;margin:27px 0 20px}
+h2{font-size:16px;font-weight:600;margin:0 0 15px;padding:10px 0;border-top:1px solid var(--ink)}
+h2 b{margin-right:.5em;color:var(--blue);font:13px monospace}
+#gallery{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+button,select,input,summary{font:inherit;color:inherit;cursor:pointer}
+button{background:transparent;border:1px solid var(--line);border-radius:6px;line-height:1;padding:9px 14px}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+#gallery button{border:0;padding:0;aspect-ratio:1;overflow:hidden;position:relative;border-radius:3px}
+#gallery img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .18s}
+#gallery button:hover img{transform:scale(1.12)}
+#gallery button[aria-pressed=true]{outline:3px solid var(--blue);outline-offset:1px;z-index:1}
+.set{margin-top:14px;min-height:32px}
+#concept{font:24px Georgia,serif;text-transform:capitalize}
+#idx,.hint,footer{color:var(--muted);font-size:13px}
+#photo{margin:0;background:#e8eaea;border-radius:5px;overflow:hidden;aspect-ratio:1.33}
+#photo img{width:100%;height:100%;display:block;object-fit:contain}
+#rank{color:var(--pink);font-weight:600}
+.row{height:43px;font-size:15px;position:relative;padding-bottom:5px;gap:9px}
+.row .bar{position:absolute;height:4px;background:#bccbd7;bottom:4px;left:0;border-radius:1px;max-width:100%}
+.row strong{font-weight:500;flex:1;text-transform:capitalize}
+.row.hit strong,.row.hit .score{color:var(--pink);font-weight:650}
+.hit .bar{background:var(--pink)}
+.score,.row small{font:13px monospace}
+.plot{border-block:1px solid var(--ink);padding:18px 0 16px}
+.control{justify-content:start;flex-wrap:wrap}
+#play{background:var(--blue);color:white;border:none;min-width:101px;font-weight:600;line-height:1.2}
+#count{font-size:24px;color:var(--blue);font-weight:650;display:inline-block;min-width:1.4em;text-align:center}
+#measure{margin-left:auto;text-align:right;font-weight:500}
+#measure b{color:var(--blue);font-size:23px}
+#curve{width:100%;height:105px;display:block;margin-top:14px;overflow:visible;cursor:crosshair}
+input{width:100%;display:block;margin:6px 0;accent-color:var(--blue)}
+.tags{font-size:12px;color:var(--muted);position:relative;height:20px}
+.tags button{position:absolute;font:13px monospace;padding:2px 4px;border:none;transform:translateX(-50%)}
+.tags button:hover{color:var(--blue);text-decoration:underline}
+.tags button:first-child{transform:none}
+.tags button:last-child{transform:translateX(-100%)}
+summary{font-weight:650;margin-bottom:8px}
+footer{padding-top:16px}
+details{margin-top:10px}
+a{color:var(--blue)}
+@media(max-width:830px){.grid{grid-template-columns:1fr 1fr;gap:16px}.choices{grid-column:1/-1}#gallery{grid-template-columns:repeat(12,1fr)}.set{margin-top:9px}#measure{width:100%;text-align:left}.grid{margin-top:18px}#photo{aspect-ratio:1.14}}
+@media(max-width:560px){body{font-size:14px}main{padding-top:16px}header img{width:132px}header small{font-size:10px}#gallery{grid-template-columns:repeat(8,1fr)}.grid{grid-template-columns:.92fr 1.08fr;gap:13px}h2{font-size:13px;margin-bottom:10px}h2 b{display:none}.row{font-size:12px;gap:4px;height:34px}.row strong{max-width:70%;line-height:1.1}.score,.row small{font-size:11px}.row .bar{height:2px;bottom:0}.hint{font-size:12px}#concept{font-size:20px}.stat{font-size:11px}.control{gap:8px}#play{min-width:79px}#measure b{font-size:19px}#photo{aspect-ratio:1}.rail{flex-wrap:wrap;gap:3px}}
+</style>
+<main>
+<header><img src="../assets/neuroplato-wordmark.svg" alt="NeuroPlato"><small>EEG retrieval &nbsp; / &nbsp; Offline replay</small></header>
+<h1>What did the viewer see?</h1>
+<p>Pick an object and drag the slider. Watch how averaging repeated EEG responses changes the model’s best guess.</p>
+<div class="grid">
+<section class="choices"><h2><b>01</b>Choose a query</h2><div id="gallery"></div><div class="set"><strong id="concept"></strong><span id="idx"></span></div></section>
+<section><h2><b>02</b>Target concept</h2><div id="photo"><img id="target" alt=""></div><div class="set"><span id="rank" aria-live="polite"></span></div></section>
+<section><h2><b>03</b>Five nearest candidates</h2><div id="list"></div><div class="set hint">Cosine similarity · higher is closer</div></section>
+</div>
+<section class="plot">
+<div class="control"><button id="play">▶ Play</button><label for="step"><output id="count" for="step"></output> <span id="presentations"></span> per image</label><span id="measure"></span></div>
+<svg id="curve" role="img" viewBox="0 0 790 100" preserveAspectRatio="none" aria-label="Top-1 accuracy across all 24 queries at each number of presentations from 1 to 80">
+<path d="M0 0H790M0 50H790M0 100H790" stroke="#d7dad5" stroke-dasharray="3 4"/>
+<path id="area" fill="#2a78d6" opacity=".09"/><path id="line" fill="none" stroke="#205ebb" stroke-width="2" vector-effect="non-scaling-stroke"/>
+<line id="marker" y1="0" y2="100" stroke="#a12f7d" stroke-width="1.5"/><circle r="4.5" id="point" fill="#a12f7d"/>
+</svg>
+<input type="range" id="step" min="1" max="80" value="4" step="1"><div class="tags" id="ticks"></div>
+</section>
+<footer>
+<div class="rail"><span>THINGS-EEG2 · sub-01 · 24 queries · 200 candidates</span><span>Pictures illustrate the concepts. The experimental photographs differ.</span></div>
+<details><summary>How to read these results</summary>
+<p>The model embeds each presentation separately. We average the first <i>n</i> unit-length embeddings of each query and rank 200 image embeddings by cosine similarity. Pink highlights the target when it enters the top five. Scores are rounded after ranking. The blue line shows how often the correct candidate ranks first across all 24 queries. The vertical scale runs from 0% to 100%. Chance is 0.5%.</p>
+<p>Try <b>Crab</b> with one presentation and then with 80. Compare it with <b>Bun</b>. More presentations can change a ranking in either direction. This page replays saved scores from a research checkpoint, with no model or recordings loaded in your browser.</p>
+<p>Derived from <a href="https://osf.io/3jk45/">Gifford et al. (2022)</a>, THINGS-EEG2 (CC BY 4.0). Illustrations from <a href="https://things-initiative.org/">Stoinski et al. (2024)</a>, THINGSplus CC0. The pictures are used only for display.</p>
+</details></footer>
+</main>
+<script src="results.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const label = s => s.replace(/\d+$/, "");
+const imageFor = s => typeof thumbnails === "undefined" ? "concepts/"+s.replaceAll(" ","_")+".jpg" : thumbnails[s];
+let index = trials.findIndex(q => q[0] === "crab"), timer;
+const accuracy = Array.from({length:80}, (_,j) => trials.filter(q => q[1][j][0] === 1).length);
+const line = accuracy.map((n,i) => (i===0?"M":"L")+i*10+" "+(100-n*100/24)).join(" ");
+$("line").setAttribute("d", line);
+$("area").setAttribute("d", line+" L790 100 H0 Z");
+const tiles = trials.map(([name],i) => {
+  const tile = document.createElement("button"), img = new Image();
+  tile.title = label(name);
+  img.alt = tile.title;
+  img.src = imageFor(name);
+  tile.append(img);
+  tile.onclick = () => {index=i; select();};
+  $("gallery").append(tile);
+  return tile;
+});
+function select(){
+  tiles.forEach((el,i) => el.setAttribute("aria-pressed", i === index));
+  const name = trials[index][0];
+  $("target").src = imageFor(name);
+  $("target").alt = label(name)+" (concept illustration)";
+  $("concept").textContent = label(name);
+  $("idx").textContent = (index+1)+" / 24";
+  draw();
+}
+function draw(){
+  const j = Number($("step").value)-1, [name,series] = trials[index], [rank,top] = series[j];
+  $("count").textContent=j+1;
+  $("presentations").textContent=j===0?"presentation":"presentations";
+  $("rank").textContent="Rank "+rank+" of 200";
+  $("list").replaceChildren();
+  top.forEach(([s,v],i)=>{
+    const row=document.createElement("div");
+    row.className="row"+(name===s?" hit":"");
+    row.innerHTML='<small></small><strong></strong><span class="score"></span><span class="bar"></span>';
+    row.children[0].textContent=i+1;
+    row.children[1].textContent=label(s);
+    row.children[2].textContent=v.toFixed(3);
+    row.children[3].style.width=Math.max(0,v*180)+"%";
+    $("list").append(row);
+  });
+  const hits=accuracy[j];
+  $("measure").innerHTML='Top-1 across 24 queries &nbsp; <b>'+(100*hits/24).toFixed(1)+'%</b> &nbsp; '+hits+' / 24';
+  ["x1","x2"].forEach(k=>$("marker").setAttribute(k,j*10));
+  $("point").setAttribute("cx",j*10);
+  $("point").setAttribute("cy",100-hits*100/24);
+}
+function stop(){clearInterval(timer);timer=null;$("play").textContent="▶ Play";}
+function go(n){stop();$("step").value=n;draw();}
+$("step").oninput=()=>go($("step").value);
+$("curve").onclick=e=>{const box=$("curve").getBoundingClientRect();go(1+Math.round(79*(e.clientX-box.left)/box.width));};
+[1,10,20,40,60,80].forEach(n=>{
+  const btn=document.createElement("button");
+  btn.textContent=n;btn.style.left=(n-1)*100/79+"%";btn.onclick=()=>go(n);
+  $("ticks").append(btn);
+});
+$("play").onclick=()=>{
+  if(timer){stop();return;}
+  if($("step").value==="80")go(1);
+  $("play").textContent="Ⅱ Pause";
+  timer=setInterval(()=>{
+    $("step").stepUp();draw();
+    if($("step").value==="80")stop();
+  },160);
+};
+select();
+</script>
+</html>

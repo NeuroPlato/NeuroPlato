@@ -1,0 +1,69 @@
+"""The released code against outputs of the research code base.
+
+The weights repository holds, for individuals of each supported signal type, a few test presentations with the embeddings,
+image-tower outputs and generated responses that the research code produced for them (`reference/`). These tests
+need the weights (Hugging Face login while the repository is private, or NEUROPLATO_REPO=/path/to/local/copy) and are
+skipped without them.
+"""
+import json
+
+import numpy as np
+import pytest
+import torch
+
+import neuroplato as npl
+from neuroplato import hub
+
+TOLERANCE = 1e-3  # largest absolute difference relative to the largest reference value
+
+
+@pytest.fixture(scope="session")
+def model():
+    try:
+        hub.resolve()
+    except hub.MissingBundleError:
+        pytest.skip("no model bundle configured")
+    return npl.NeuroPlato.from_pretrained()
+
+
+def names():
+    try:
+        index = hub.fetch("reference/index.json")
+    except hub.MissingBundleError:
+        return []
+    cases = json.loads(index.read_text())["reference"]
+    if not cases or len(set(cases)) != len(cases):
+        raise ValueError("Reference index must contain distinct test cases")
+    return cases
+
+
+def close(a, b):
+    a, b = torch.as_tensor(a).float(), torch.as_tensor(np.asarray(b)).float()
+    return float((a - b).abs().max() / b.abs().max())
+
+
+def test_weights_load(model):
+    n = model.num_parameters()
+    assert sum(n.values()) == model.config["parameters"]
+    assert len(model.sources()) >= 21
+
+
+@pytest.mark.parametrize("name", names())
+def test_against_research_code(model, name):
+    with np.load(hub.fetch(f"reference/{name}.npz", model._repo), allow_pickle=False) as archive:
+        ref = dict(archive)
+    src = model.source(name)
+    signal = torch.from_numpy(ref["signal"])
+    valid = torch.from_numpy(ref["valid"])[..., None].expand_as(signal) if "valid" in ref else None
+
+    z = model.embed_brain(signal, src, valid=valid)
+    assert close(z, ref["embedding"]) < TOLERANCE
+
+    grids = {layer: torch.from_numpy(ref[f"grid_{layer}"].astype(np.float32)) for layer in model.config["image_tower"]["layers"]}
+    zi = model.embed_image(grids, src.group)
+    assert close(zi, ref["image_embedding"]) < TOLERANCE
+
+    samples = signal.shape[-1]
+    assert close(model.encode(zi, src, samples=samples), ref["encoded"]) < 5 * TOLERANCE
+    zn = torch.nn.functional.normalize(torch.from_numpy(ref["embedding"]), dim=-1)
+    assert close(model.predict_response(zn, src, from_brain=True, samples=samples), ref["converted_from_own_embedding"]) < TOLERANCE
