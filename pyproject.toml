@@ -29,5 +29,9 @@ neuroplato = "neuroplato.cli:main"
 [tool.hatch.build.targets.wheel]
 packages = ["src/neuroplato"]
 
+[tool.hatch.build.targets.wheel.force-include]
+"assets/neuroplato-wordmark.svg" = "neuroplato/assets/neuroplato-wordmark.svg"
+"assets/neuroplato-wordmark-dark.svg" = "neuroplato/assets/neuroplato-wordmark-dark.svg"
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]

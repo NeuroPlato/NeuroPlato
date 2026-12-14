@@ -102,12 +102,15 @@ With individuals held out, THINGS-EEG2 top-1 accuracy was 25.9%. The reference f
 
 [Apache 2.0](https://github.com/NeuroPlato/NeuroPlato/blob/main/LICENSE) applies to the original inference code. Apache 2.0 is also the intended license for the team’s own weights, subject to review of the selected checkpoint and upstream terms. This preview grants no permission to redistribute checkpoints, data, figures or third-party components.
 
-**Provisional authors**
+### Authors and affiliations
 
-Dongyang Li, Fan Ye, Quanying Liu, Liyuan Wang and Xiaoxuan Jia.
+**Dongyang Li**<sup>1,3,4</sup> · **Fan Ye**<sup>1,3,4</sup> · **Liyuan Wang**<sup>2,3,&#42;</sup> · **Xiaoxuan Jia**<sup>1,3,4,&#42;</sup>
 
-**Corresponding authors**
+1. Center for Life Sciences and Artificial Intelligence, School of Life Sciences, Tsinghua University, Beijing, China
+2. Department of Psychological and Cognitive Sciences, Tsinghua University, Beijing, China
+3. IDG/McGovern Institute for Brain Research, Tsinghua University, Beijing, China
+4. Tsinghua-Peking Center for Life Sciences, Tsinghua University, Beijing, China
 
-Liyuan Wang and Xiaoxuan Jia.
+<sup>&#42;</sup> Corresponding authors are **Liyuan Wang** and **Xiaoxuan Jia**.
 
-The manuscript citation will follow the finalized author list. For the software, cite *NeuroPlato, inference preview v0.1.0* with the [code repository](https://github.com/NeuroPlato/NeuroPlato) and exact commit.
+The manuscript is in preparation. For the software, cite *NeuroPlato, inference preview v0.1.0* with the [code repository](https://github.com/NeuroPlato/NeuroPlato) and exact commit.

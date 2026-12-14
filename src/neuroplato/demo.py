@@ -8,8 +8,10 @@ not redistributed.
 """
 from __future__ import annotations
 
+import base64
 import functools
 import threading
+from pathlib import Path
 
 import numpy as np
 import torch
@@ -24,14 +26,23 @@ LABEL = {"eeg": "EEG", "meg": "MEG", "mua": "MUA", "lfp": "LFP", "fmri": "fMRI"}
 AREA = {2: "V1", 3: "V4", 4: "IT"}
 INK, GRID, FONT = "#1c1c1a", "#e7e6e1", "Inter, Helvetica, Arial, sans-serif"
 DIVERGING = [[0, "#2a78d6"], [0.5, "#f7f6f2"], [1, "#eb6834"]]
-WORDMARK = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10.5 -0.5 713 111" role="img" aria-label="NeuroPlato"><defs><linearGradient id="gA" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="610" y2="0"><stop offset="0" stop-color="#2a78d6"/><stop offset="0.45" stop-color="#9460c9"/><stop offset="0.76" stop-color="#dd4f8c"/><stop offset="1" stop-color="#eb6834"/></linearGradient></defs><g fill="none" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"><path d="M0,100 V10 L52,100 V10 M76,70 H136 A30,30 0 1 0 129,89.3 M160,40 V73 A27,27 0 0 0 214,73 M214,40 V100 M244,100 V40 M244,70 A30,30 0 0 1 289,44 M300,70 a30,30 0 1 0 60,0 a30,30 0 1 0 -60,0" stroke="url(#gA)"/><path d="M386,100 V10 H411 A25,25 0 0 1 411,60 H386 M462,10 V100 M490,70 a30,30 0 1 0 60,0 a30,30 0 1 0 -60,0 M550,40 V100 M588,20 V82 A18,18 0 0 0 606,100 M572,40 H604" stroke="url(#gA)"/><path d="M647.00,44.02 A30,30 0 0 1 677.00,44.02" stroke="#2a78d6" stroke-width="15" stroke-linecap="butt"/><path d="M682.07,47.71 A30,30 0 0 1 691.34,76.24" stroke="#eb6834" stroke-width="15" stroke-linecap="butt"/><path d="M689.41,82.20 A30,30 0 0 1 665.14,99.84" stroke="#1baf7a" stroke-width="15" stroke-linecap="butt"/><path d="M658.86,99.84 A30,30 0 0 1 634.59,82.20" stroke="#9460c9" stroke-width="15" stroke-linecap="butt"/><path d="M632.66,76.24 A30,30 0 0 1 641.93,47.71" stroke="#3a3a38" stroke-width="15" stroke-linecap="butt"/><circle cx="662" cy="70" r="9.3" fill="#1c1c1a" stroke="none"/></g></svg>'''
 CSS = """
 .gradio-container {max-width: 1180px !important; margin: 0 auto !important;}
 #np-head {text-align: center; padding: 10px 0 2px;}
-#np-head svg {height: 46px; display: inline-block;}
+#np-head img {width: min(291px, 92%); height: auto; margin: 0 auto;}
+#np-head .np-light {display: block;}
+#np-head .np-dark {display: none;}
+.dark #np-head .np-light {display: none;}
+.dark #np-head .np-dark {display: block;}
+.dark #np-head p {color: #d1d5db;}
 #np-head p {color: #5c5c57; font-size: 15px; margin: 6px 0 0;}
 .np-note {color: #6b6b66; font-size: 13px;}
 .np-verdict {font-size: 16px;}
+.np-gallery .grid-container {
+    grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr));
+    grid-template-rows: none;
+    grid-auto-rows: 72px;
+}
 .np-cards {display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;}
 .np-card {border: 2px solid transparent; border-radius: 10px; padding: 5px; background: #fafaf8;}
 .np-card.np-hit {border-color: #1c1c1a; background: #fff;}
@@ -41,6 +52,21 @@ CSS = """
 .np-bar span {display: block; height: 100%; border-radius: 3px;}
 .np-sim {font-size: 12px; color: #6b6b66;}
 """
+
+
+def _wordmark() -> str:
+    """Embed the README wordmarks in the Gradio header."""
+    package = Path(__file__).resolve().parent
+    assets = package / "assets"
+    if not assets.is_dir():  # Source checkout
+        assets = package.parents[1] / "assets"
+
+    def image(theme: str, suffix: str) -> str:
+        svg = (assets / f"neuroplato-wordmark{suffix}.svg").read_bytes()
+        encoded = base64.b64encode(svg).decode("ascii")
+        return f'<img class="np-{theme}" alt="NeuroPlato" src="data:image/svg+xml;base64,{encoded}">'
+
+    return image("light", "") + image("dark", "-dark")
 
 
 class Engine:
@@ -127,8 +153,6 @@ class Engine:
 
     @functools.lru_cache(maxsize=None)
     def data_uri(self, concept: str) -> str:
-        import base64
-
         return "data:image/jpeg;base64," + base64.b64encode((self.pictures / f"{concept}.jpg").read_bytes()).decode()
 
 
@@ -169,7 +193,7 @@ def response_figure(ex: Example, maps: list[tuple[str, torch.Tensor]], rate: dic
         fig.update_scenes(xaxis_visible=False, yaxis_visible=False, zaxis_visible=False, aspectmode="data", camera=cam)
         return _layout(fig, height + 60, showlegend=False)
     t = _ms(ex, rate)
-    fig = make_subplots(rows=1, cols=len(maps), subplot_titles=[x for x, _ in maps], shared_yaxes=True, horizontal_spacing=0.03)
+    fig = make_subplots(rows=1, cols=len(maps), subplot_titles=[x for x, _ in maps], shared_yaxes=True, horizontal_spacing=0.065)
     for j, (_, m) in enumerate(maps):
         fig.add_trace(go.Heatmap(z=m.numpy(), x=t, colorscale=DIVERGING, zmin=-lim, zmax=lim, showscale=j == len(maps) - 1,
                                  colorbar=dict(title="s.d.", thickness=10, len=0.8), hovertemplate="%{x:.0f} ms · sensor %{y}<br>%{z:.2f}<extra></extra>"), row=1, col=j + 1)
@@ -226,7 +250,17 @@ def build(repo=None, device="cpu"):
     eng = Engine(repo, device)
     rate = dict(eng.model.config["tokenizer"]["sampling_rate"], fmri=1.0)
     names = list(eng.index)
-    pretty = lambda n: f"{eng.index[n]['dataset']} · {n.split('/')[1]}"
+
+    def pretty(name: str) -> str:
+        """Keep recording IDs out of public labels and screenshots."""
+        dataset = eng.index[name]["dataset"]
+        peers = [key for key in names if eng.index[key]["dataset"] == dataset]
+        if len(peers) == 1:
+            return dataset
+        index = peers.index(name)
+        label = ("Primary", "Alternate")[index] if index < 2 else f"Example {index + 1}"
+        return f"{dataset} · {label}"
+
     choices = [(pretty(n), n) for n in names]
     params = sum(eng.model.num_parameters().values()) / 1e6
 
@@ -315,7 +349,7 @@ def build(repo=None, device="cpu"):
         return fig, txt, accuracy_figure(r, t, rate, f"Conversion accuracy across the {len(imgs)} shared images")
 
     with gr.Blocks(title="NeuroPlato demo") as app:
-        gr.HTML(f"<div id='np-head'>{WORDMARK}"
+        gr.HTML(f"<div id='np-head'>{_wordmark()}"
                 f"<p>One model for decoding, encoding and conversion of visual brain responses · {params:.1f}M parameters · running on {device}</p></div>")
         with gr.Tabs():
             with gr.Tab("Decode · brain → image"):
@@ -324,7 +358,7 @@ def build(repo=None, device="cpu"):
                     with gr.Column(scale=5):
                         d_name = gr.Dropdown(choices, value=names[0], label="Recording")
                         d_reps = gr.Slider(1, 4, value=4, step=1, label="Presentations averaged")
-                        d_gal = gr.Gallery(label="Image shown (public-domain picture of the same concept)", columns=6, height=250, allow_preview=False, object_fit="cover")
+                        d_gal = gr.Gallery(label="Image shown (public-domain picture of the same concept)", columns=6, height=250, elem_classes="np-gallery", allow_preview=False, object_fit="cover")
                         d_curve = gr.Plot(show_label=False)
                     with gr.Column(scale=6):
                         d_verdict = gr.HTML()
@@ -350,7 +384,7 @@ def build(repo=None, device="cpu"):
                         c_src = gr.Dropdown(choices, value=next((n for n in names if "meg" in n), names[0]), label="Source recording")
                         c_tgt = gr.Dropdown(choices, value=next((n for n in names if "mua" in n), names[-1]), label="Target individual")
                         c_reps = gr.Slider(1, 4, value=4, step=1, label="Presentations of the source averaged")
-                        c_gal = gr.Gallery(label="Images that both recordings have", columns=5, height=330, allow_preview=False, object_fit="cover")
+                        c_gal = gr.Gallery(label="Images that both recordings have", columns=5, height=330, elem_classes="np-gallery", allow_preview=False, object_fit="cover")
                     with gr.Column(scale=7):
                         c_txt = gr.HTML()
                         c_fig = gr.Plot(show_label=False)
