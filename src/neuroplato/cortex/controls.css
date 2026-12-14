@@ -1,0 +1,9 @@
+.np-angles,.np-modes{display:flex;gap:3px;align-items:center;justify-content:center;flex-wrap:wrap}
+.np-angles[hidden],.np-modes[hidden]{display:none!important}
+.np-angles button,.np-modes button{appearance:none;background:none;color:#3b4d60;font-family:inherit;font-size:12px;line-height:1.2;min-height:30px;border:1px solid transparent;border-radius:6px;padding:5px 7px;cursor:pointer;text-transform:none;white-space:nowrap}
+.np-angles button:hover,.np-modes button:hover{background:#f1f6f9}
+.np-angles button[aria-pressed=true],.np-modes button[aria-pressed=true]{background:#eaf3ff;color:#124f94;border-color:#aecbe7}
+.np-angles [data-view=reset]{color:#145a9e}
+.np-modes button{background:white;border-color:#d9e0e7}
+.np-angles button:focus-visible,.np-modes button:focus-visible{outline:2px solid #1567ab;outline-offset:1px}
+.np-angles button,.np-modes button{font-weight:600}

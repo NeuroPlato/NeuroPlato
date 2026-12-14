@@ -92,7 +92,7 @@ The Gradio app runs on the loopback interface. Select a recording and a picture 
 |:--:|:--:|
 | [![Decode tab with a ranked image gallery and an EEG source estimate on both hemispheres](assets/demo_decode.jpg)](assets/demo_decode.jpg) | [![Convert tab comparing predicted and measured macaque activity](assets/demo_convert.jpg)](assets/demo_convert.jpg) |
 
-For EEG and MEG, drag the time slider or press **Play** to explore [dSPM source estimates](docs/DATA.md#eeg-and-meg-source-estimates) in 20 ms steps. The left hemisphere appears above the right. Black marks values at or below the image-set mean. **Brightness** adjusts both maps together. These template estimates have limited spatial resolution. The model still operates on the original signals, and the demo reports correlations in the original measurement space.
+For EEG and MEG, drag the [dSPM source estimates](docs/DATA.md#eeg-and-meg-source-estimates) to rotate them, scroll or pinch to zoom and use **Play** to explore 20 ms bins. **Full response** retains the shared evoked activity. Switch to **Image contrast** to remove it. Select a vertex to compare prediction and measurement. **Difference** shows measured minus predicted, with white at zero. Sensor and source correlations always use image contrasts. Template estimates have limited spatial resolution.
 
 ## Predict responses
 

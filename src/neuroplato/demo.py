@@ -344,7 +344,7 @@ def build(repo=None, device="cpu"):
         if ex.source.signal_type in cortex.SIGNALS:
             txt = (f"<div class='np-verdict'><b>{ex.concepts[i].replace('_', ' ')}</b> · sensor pattern correlation "
                    f"<b>r = {pc:.2f}</b></div><div class='np-note'>Across {len(ex.image_ids)} images, mean sensor "
-                   f"r = {float(r.mean()):.3f}. Both source maps share one colour scale.</div>")
+                   f"r = {float(r.mean()):.3f}. Both maps share a scale. Correlations use image contrasts after removing the across-image mean.</div>")
         else:
             unit = "voxels" if ex.source.signal_type == "fmri" else "sensors × time bins"
             txt = (f"<div class='np-verdict'><b>{ex.concepts[i].replace('_', ' ')}</b> · pattern correlation between prediction and measurement for this image: "
@@ -380,6 +380,8 @@ def build(repo=None, device="cpu"):
         txt = (f"<div class='np-verdict'><b>{s.concepts[imgs[i]].replace('_', ' ')}</b> · {pretty(source)} → {pretty(target)} · {measure}: <b>r = {pc:.2f}</b></div>"
                f"<div class='np-note'>The {a} recording ({int(reps)} presentation{'s' if int(reps) > 1 else ''} per image) is embedded, and the generation head predicts the response of the target's "
                f"sensors from that embedding. No image enters, and no paired data of the two individuals was used. Across the {len(imgs)} shared images: mean r = {float(r.mean()):.3f}.</div>")
+        if t.source.signal_type in cortex.SIGNALS:
+            txt += "<div class='np-note'>Correlations use image contrasts after removing the across-image mean.</div>"
         return (txt, *views)
 
     with gr.Blocks(title="NeuroPlato demo") as app:
