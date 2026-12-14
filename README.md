@@ -14,9 +14,9 @@
   <a href="docs/DATA.md">Data</a>
 </div>
 
-<a href="assets/neuroplato_still.png"><img src="assets/neuroplato.webp" width="100%" alt="An EEG recording retrieves a crab from 200 candidates. An image embedding and a human MEG recording independently predict macaque neural activity."></a>
+<a href="assets/neuroplato_still.png"><img src="assets/neuroplato.webp" width="100%" alt="EEG source estimates accompany the retrieval of a crab from 200 images. An image and a human MEG recording independently predict macaque activity. The MEG source estimates step through time."></a>
 
-*Left to right · Retrieve an image from EEG. Predict activity across 1,024 macaque electrodes from an image. Predict the same activity from human MEG alone.* [View the final frame](assets/neuroplato_still.png)
+*Left to right · As more EEG presentations are averaged, the crab rises to first place. An image and a human MEG recording independently predict activity across 1,024 macaque electrodes.* [View the final frame](assets/neuroplato_still.png)
 
 NeuroPlato maps visual stimuli and brain recordings into a shared space. A single neural tokenizer reads human **EEG, MEG and fMRI** and macaque **multi-unit activity (MUA) and local field potentials (LFP)**. A shared Transformer and task heads use that space for image retrieval, response prediction and conversion between recordings.
 
@@ -90,9 +90,9 @@ The Gradio app runs on the loopback interface. Select a recording and a picture 
 
 | Decode · EEG to image | Convert · human MEG to macaque MUA |
 |:--:|:--:|
-| [![Decode tab with a ranked image gallery and EEG time course](assets/demo_decode.jpg)](assets/demo_decode.jpg) | [![Convert tab comparing predicted and measured macaque activity](assets/demo_convert.jpg)](assets/demo_convert.jpg) |
+| [![Decode tab with a ranked image gallery and an EEG source estimate on both hemispheres](assets/demo_decode.jpg)](assets/demo_decode.jpg) | [![Convert tab comparing predicted and measured macaque activity](assets/demo_convert.jpg)](assets/demo_convert.jpg) |
 
-The response maps show deviations from the across-image mean. A pattern correlation for one picture and a mean correlation across pictures answer different questions. The demo labels both.
+For EEG and MEG, drag the time slider or press **Play** to explore [dSPM source estimates](docs/DATA.md#eeg-and-meg-source-estimates) in 20 ms steps. The left hemisphere appears above the right. Black marks values at or below the image-set mean. **Brightness** adjusts both maps together. These template estimates have limited spatial resolution. The model still operates on the original signals, and the demo reports correlations in the original measurement space.
 
 ## Predict responses
 

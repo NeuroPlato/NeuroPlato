@@ -2,7 +2,7 @@
 
     neuroplato demo                 # or: python demo/app.py
 
-Everything that is drawn comes from the model running on this machine (CPU is enough). The pictures are public-domain
+Inference runs locally on CPU by default. EEG and MEG plots use a display-only dSPM template. The pictures are public-domain
 pictures of the same object concepts (THINGSplus, CC0); they stand in for the photographs of the experiments, which are
 not redistributed.
 """
@@ -17,7 +17,7 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 
-from . import hub
+from . import cortex, hub
 from .data import Example, bin_time, list_examples, load_example, pearson
 from .model import NeuroPlato
 
@@ -176,11 +176,13 @@ def _ms(ex: Example, rate: dict) -> np.ndarray:
 
 
 def response_figure(ex: Example, maps: list[tuple[str, torch.Tensor]], rate: dict, height=330):
-    """Side-by-side maps of one response each (sensors x time bins, or voxels in space for fMRI)."""
+    """Macaque contacts by time, or voxels in space for fMRI."""
     import plotly.graph_objects as go
     from plotly.subplots import make_subplots
 
     st = ex.source.signal_type
+    if st in cortex.SIGNALS:
+        raise ValueError("Use cortex.panel for EEG and MEG.")
     lim = float(max(m.abs().quantile(0.99) for _, m in maps)) or 1.0
     if st == "fmri":
         xyz = ex.source.sensors["xyz"].cpu().numpy()
@@ -206,13 +208,11 @@ def response_figure(ex: Example, maps: list[tuple[str, torch.Tensor]], rate: dic
         fig.update_yaxes(tickvals=[(a + b) / 2 for a, b in zip(starts, ends)], ticktext=[AREA.get(int(kind[a]), "") for a in starts], row=1, col=1)
         for e in edges:
             fig.add_hline(y=e - 0.5, line=dict(color=INK, width=0.8))
-    else:
-        fig.update_yaxes(title_text="Sensor", row=1, col=1)
     return _layout(fig, height)
 
 
 def accuracy_figure(r: torch.Tensor, ex: Example, rate: dict, title: str, height=250):
-    """Correlation across images: over time (mean over sensors) for time series, as a histogram over voxels for fMRI."""
+    """Across-image correlations over time for MUA/LFP or a histogram over voxels for fMRI."""
     import plotly.graph_objects as go
 
     c = COLOUR[ex.source.signal_type]
@@ -267,6 +267,27 @@ def build(repo=None, device="cpu"):
     def gallery_items(ex: Example, images) -> list[tuple[str, str]]:
         return [(eng.picture(ex.concepts[int(i)]), ex.concepts[int(i)].replace("_", " ")) for i in images]
 
+    def plots(fig=None, panel=None):
+        # Clear the inactive component, including when a pair has no common images.
+        return gr.update(visible=fig is not None, value=fig), gr.update(visible=panel is not None, value=panel)
+
+    def comparison(ex, rows, score, title):
+        if ex.source.signal_type in cortex.SIGNALS:
+            view = cortex.panel(ex, [(label, x, ref) for label, x, ref, _ in rows], rate, score)
+            return (*plots(panel=view), gr.update(visible=False, value=None))
+        fig = response_figure(ex, [(label, z) for label, _, _, z in rows], rate)
+        return (*plots(fig=fig), gr.update(visible=True, value=accuracy_figure(score, ex, rate, title)))
+
+    @functools.lru_cache(maxsize=4)
+    def decode_reference(name, reps):
+        ex = eng.example(name)
+        if reps >= int(ex.trial_rep.max()) + 1:
+            return ex.measured
+        # Match trial count for partial averages so higher single-trial noise
+        # does not light up the entire cortex against a full-average baseline.
+        means = [ex.mean_response(int(i), reps) for i in ex.query_images]
+        return bin_time(torch.stack(means), ex.bin)
+
     # ---- decoding
     def decode_setup(name):
         ex = eng.example(name)
@@ -290,11 +311,16 @@ def build(repo=None, device="cpu"):
         mean = ex.mean_response(image, reps)
         b = 1 if st == "fmri" else ex.bin
         shown = bin_time(mean, b)
-        shown = shown / shown.std().clamp_min(1e-8)
-        rec = response_figure(ex, [(f"{LABEL[st]} · mean of {int(keep.sum())} presentation{'s' if keep.sum() > 1 else ''}", shown)], rate, height=300)
+        label = f"{LABEL[st]} · mean of {int(keep.sum())} presentation{'s' if keep.sum() > 1 else ''}"
+        if st in cortex.SIGNALS:
+            reference = decode_reference(name, reps)
+            rec = plots(panel=cortex.panel(ex, [(label, shown, reference)], rate))
+        else:
+            shown = shown / shown.std().clamp_min(1e-8)
+            rec = plots(fig=response_figure(ex, [(label, shown)], rate, height=300))
         verdict = (f"<div class='np-verdict'><b>{'Correct' if rank == 0 else f'Rank {rank + 1}'}</b> among {n} candidate images · shown: "
                    f"<b>{ex.concepts[image].replace('_', ' ')}</b> · decoded: <b>{ex.concepts[top.indices[0]].replace('_', ' ')}</b></div>")
-        return hits, verdict, rec
+        return (hits, verdict, *rec)
 
     def decode_curve(name, reps, progress=gr.Progress()):
         ex = eng.example(name)
@@ -312,13 +338,20 @@ def build(repo=None, device="cpu"):
         i = int(pos or 0)
         p, m = _standardise(pred[i], pred), _standardise(ex.measured[i], ex.measured)
         pc = float(torch.corrcoef(torch.stack([p.flatten(), m.flatten()]))[0, 1])
-        fig = response_figure(ex, [("Predicted from the image", p), ("Measured (mean over presentations)", m)], rate)
-        unit = "voxels" if ex.source.signal_type == "fmri" else "sensors × time bins"
-        txt = (f"<div class='np-verdict'><b>{ex.concepts[i].replace('_', ' ')}</b> · pattern correlation between prediction and measurement for this image: "
-               f"<b>r = {pc:.2f}</b></div><div class='np-note'>Maps show the image-specific response: deviation from the mean over the {len(ex.image_ids)} test images, "
-               f"per {'voxel' if ex.source.signal_type == 'fmri' else 'sensor and time bin'}. Across images: mean r = {float(r.mean()):.3f} over {r.numel():,} {unit}; "
-               f"no parameter was fitted to this individual's test data.</div>")
-        return fig, txt, accuracy_figure(r, ex, rate, "Encoding accuracy for this individual")
+        rows = [("Predicted from the image", pred[i], pred, p),
+                ("Measured (mean over presentations)", ex.measured[i], ex.measured, m)]
+        views = comparison(ex, rows, r, "Encoding accuracy for this individual")
+        if ex.source.signal_type in cortex.SIGNALS:
+            txt = (f"<div class='np-verdict'><b>{ex.concepts[i].replace('_', ' ')}</b> · sensor pattern correlation "
+                   f"<b>r = {pc:.2f}</b></div><div class='np-note'>Across {len(ex.image_ids)} images, mean sensor "
+                   f"r = {float(r.mean()):.3f}. Both source maps share one colour scale.</div>")
+        else:
+            unit = "voxels" if ex.source.signal_type == "fmri" else "sensors × time bins"
+            txt = (f"<div class='np-verdict'><b>{ex.concepts[i].replace('_', ' ')}</b> · pattern correlation between prediction and measurement for this image: "
+                   f"<b>r = {pc:.2f}</b></div><div class='np-note'>Maps show the image-specific response: deviation from the mean over the {len(ex.image_ids)} test images, "
+                   f"per {'voxel' if ex.source.signal_type == 'fmri' else 'sensor and time bin'}. Across images: mean r = {float(r.mean()):.3f} over {r.numel():,} {unit}; "
+                   f"no parameter was fitted to this individual's test data.</div>")
+        return (txt, *views)
 
     # ---- conversion
     def convert_setup(source, target):
@@ -329,24 +362,25 @@ def build(repo=None, device="cpu"):
         return gr.Gallery(value=gallery_items(s, shared), selected_index=0 if shared else None), gr.Slider(minimum=1, maximum=rmax, value=rmax, step=1), 0
 
     def convert_run(source, target, pos, reps):
-        import plotly.graph_objects as go
-
         s, t = eng.example(source), eng.example(target)
         out = None if source == target else eng.converted(source, target, int(reps))
         if source == target or out is None:
             msg = "Choose two different recordings." if source == target else f"{pretty(source)} and {pretty(target)} have no test images in common, so a conversion cannot be compared with a measurement. THINGS-MEG, THINGS-fMRI and TVSD share their test images."
-            return _layout(go.Figure(), 120), f"<div class='np-verdict'>{msg}</div>", _layout(go.Figure(), 120)
+            return (f"<div class='np-verdict'>{msg}</div>", *plots(), gr.update(visible=False, value=None))
         imgs, cols, pred, r = out
         i = min(int(pos or 0), len(imgs) - 1)
         ref = t.measured[cols]
         p, m = _standardise(pred[i], pred), _standardise(ref[i], ref)
         pc = float(torch.corrcoef(torch.stack([p.flatten(), m.flatten()]))[0, 1])
         a, b = LABEL[s.source.signal_type], LABEL[t.source.signal_type]
-        fig = response_figure(t, [(f"{b} predicted from the {a} recording", p), (f"{b} measured", m)], rate)
-        txt = (f"<div class='np-verdict'><b>{s.concepts[imgs[i]].replace('_', ' ')}</b> · {pretty(source)} → {pretty(target)} · pattern correlation for this image: <b>r = {pc:.2f}</b></div>"
+        rows = [(f"{b} predicted from the {a} recording", pred[i], pred, p),
+                (f"{b} measured", ref[i], ref, m)]
+        views = comparison(t, rows, r, f"Conversion accuracy across the {len(imgs)} shared images")
+        measure = "sensor pattern correlation" if t.source.signal_type in cortex.SIGNALS else "pattern correlation for this image"
+        txt = (f"<div class='np-verdict'><b>{s.concepts[imgs[i]].replace('_', ' ')}</b> · {pretty(source)} → {pretty(target)} · {measure}: <b>r = {pc:.2f}</b></div>"
                f"<div class='np-note'>The {a} recording ({int(reps)} presentation{'s' if int(reps) > 1 else ''} per image) is embedded, and the generation head predicts the response of the target's "
                f"sensors from that embedding. No image enters, and no paired data of the two individuals was used. Across the {len(imgs)} shared images: mean r = {float(r.mean()):.3f}.</div>")
-        return fig, txt, accuracy_figure(r, t, rate, f"Conversion accuracy across the {len(imgs)} shared images")
+        return (txt, *views)
 
     with gr.Blocks(title="NeuroPlato demo") as app:
         gr.HTML(f"<div id='np-head'>{_wordmark()}"
@@ -364,17 +398,19 @@ def build(repo=None, device="cpu"):
                         d_verdict = gr.HTML()
                         gr.HTML("<div class='np-note'>Decoded: the five nearest of all candidates. The frame marks the image that was shown.</div>")
                         d_hits = gr.HTML()
-                        d_rec = gr.Plot(show_label=False)
+                        d_rec = gr.Plot(show_label=False, visible=False)
+                        d_source = cortex.viewer()
                 d_pos = gr.State(0)
             with gr.Tab("Encode · image → brain") as e_tab:
-                gr.Markdown("Pick an individual and an image. The model predicts the response of every sensor or voxel of that individual from the image embedding; the measurement is shown beside it.")
+                gr.Markdown("Choose an image to compare the predicted response with the measurement. For EEG and MEG, move the time slider to explore both source estimates together.")
                 with gr.Row():
                     with gr.Column(scale=4):
                         e_name = gr.Dropdown(choices, value=next((n for n in names if "meg" in n), names[0]), label="Individual to predict")
-                        e_gal = gr.Gallery(label="Test images (public-domain picture of the same concept)", columns=5, height=520, allow_preview=False, object_fit="cover")
+                        e_gal = gr.Gallery(label="Test images (public-domain picture of the same concept)", columns=5, height=520, elem_classes="np-gallery", allow_preview=False, object_fit="cover")
                     with gr.Column(scale=7):
                         e_txt = gr.HTML()
-                        e_fig = gr.Plot(show_label=False)
+                        e_fig = gr.Plot(show_label=False, visible=False)
+                        e_source = cortex.viewer()
                         e_acc = gr.Plot(show_label=False)
                 e_pos = gr.State(0)
             with gr.Tab("Convert · brain → brain") as c_tab:
@@ -387,7 +423,8 @@ def build(repo=None, device="cpu"):
                         c_gal = gr.Gallery(label="Images that both recordings have", columns=5, height=330, elem_classes="np-gallery", allow_preview=False, object_fit="cover")
                     with gr.Column(scale=7):
                         c_txt = gr.HTML()
-                        c_fig = gr.Plot(show_label=False)
+                        c_fig = gr.Plot(show_label=False, visible=False)
+                        c_source = cortex.viewer()
                         c_acc = gr.Plot(show_label=False)
                 c_pos = gr.State(0)
         gr.HTML("<p class='np-note' style='text-align:center'>Recordings: THINGS-EEG2 (CC BY 4.0), THINGS-data MEG and fMRI (CC0), TVSD (CC BY 4.0). "
@@ -398,14 +435,14 @@ def build(repo=None, device="cpu"):
 
         on_pick.__annotations__ = {"evt": gr.SelectData}  # set here: annotations of this module are strings (postponed evaluation)
 
-        d_out = [d_hits, d_verdict, d_rec]
+        d_out = [d_hits, d_verdict, d_rec, d_source]
         d_name.change(decode_setup, d_name, [d_gal, d_reps, d_pos]).then(decode_run, [d_name, d_pos, d_reps], d_out).then(decode_curve, [d_name, d_reps], d_curve)
         d_gal.select(on_pick, None, d_pos).then(decode_run, [d_name, d_pos, d_reps], d_out)
         d_reps.release(decode_run, [d_name, d_pos, d_reps], d_out).then(decode_curve, [d_name, d_reps], d_curve)
-        e_out = [e_fig, e_txt, e_acc]
+        e_out = [e_txt, e_fig, e_source, e_acc]
         e_name.change(encode_setup, e_name, [e_gal, e_pos]).then(encode_run, [e_name, e_pos], e_out)
         e_gal.select(on_pick, None, e_pos).then(encode_run, [e_name, e_pos], e_out)
-        c_out = [c_fig, c_txt, c_acc]
+        c_out = [c_txt, c_fig, c_source, c_acc]
         for w in (c_src, c_tgt):
             w.change(convert_setup, [c_src, c_tgt], [c_gal, c_reps, c_pos]).then(convert_run, [c_src, c_tgt, c_pos, c_reps], c_out)
         c_gal.select(on_pick, None, c_pos).then(convert_run, [c_src, c_tgt, c_pos, c_reps], c_out)

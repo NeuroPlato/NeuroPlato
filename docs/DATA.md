@@ -1,6 +1,6 @@
 # Data
 
-The code repository contains a scored replay and concept illustrations. Neural recordings, source cards, model weights, precomputed features and test fixtures stay in a separate bundle. The tables describe the local validation bundle.
+The code repository contains a scored replay, concept illustrations and a template for rendering cortical source estimates. Neural recordings, source cards, model weights, precomputed features and test fixtures stay in a separate bundle. The tables describe the local validation bundle.
 
 ## 1. What the model reads
 
@@ -71,6 +71,20 @@ The full THINGS-MEG gallery shares 100 test images with THINGS-fMRI and TVSD. TH
 [The replay](../demo/replay.html) uses `demo/results.js`. For each of the 24 EEG queries, the saved record gives a concept label and 80 successive pooling results. Each result contains the one-based rank of the target and the five nearest concept labels with their cosine similarities rounded to three decimals. Ties in displayed scores can follow rounding. Ranking used the full scores.
 
 The results were calculated from THINGS-EEG2 sub-01. Each presentation was embedded and normalized before averaging. The line chart counts correct first choices across the queries. The offline files contain no trial arrays, source cards, model parameters, neural embeddings or image feature grids.
+
+## EEG and MEG source estimates
+
+The demo uses a fixed [MNE-Python](https://mne.tools/) dSPM inverse on FreeSurfer fsaverage (ico-5). The display package stores vector responses to unit channel impulses at 3,155 visible sources and a checksum for each channel layout. No example recordings are stored in the template. The model receives the same inputs as before. Rankings and correlations are computed before rendering.
+
+The inverse uses identity noise covariance in normalized channel units, loose orientation 0.2, depth weighting 0.8 and λ² = 1/9. EEG uses an average reference and a 63-channel standard montage. The two MEG examples share a 271-channel helmet model. The display uses the three-component vector magnitude on the half-inflated lateral surface. Template geometry, channel preprocessing and approximate head position limit spatial resolution. These maps cannot identify the individual sources responsible for a model decision.
+
+For each 20 ms bin, we subtract the mean response across the reference images at every channel before projection. After projection, we subtract the mean magnitude at every source. Black denotes contrast at or below zero. Red, yellow and white indicate increasing positive contrast. The initial upper limit is the 99.5th percentile over all visible sources and times, pooled across the two maps when paired. Brightness divides that limit by the selected factor.
+
+- **Decode** uses the 24 query images averaged over the same number of presentations. At the full repetition count it uses all 200 measured image means.
+- **Encode** uses all 200 test images. **Convert** uses the shared images. Predictions and measurements have separate means and a common colour scale.
+- **README animation** holds the EEG view at 140–160 ms as repetitions increase. The MEG view uses 2× display brightness and advances every two 10 ms macaque frames. Each scale shows its current upper limit.
+
+Outlines use HCP-MMP1.0 (Glasser et al., 2016), grouped as V1–V3, V4, V3A/B, LO1–3, MT/MST, FFC and IPS1. The template and outlines retain their source terms.
 
 ## Sources and terms
 
