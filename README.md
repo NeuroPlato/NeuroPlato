@@ -171,11 +171,16 @@ The unit tests work without weights. With a complete validation bundle, the refe
 
 ## Authors and citation
 
-**Dongyang Li · Fan Ye · Quanying Liu · Liyuan Wang · Xiaoxuan Jia**
+**Dongyang Li**<sup>1,3,4</sup> · **Fan Ye**<sup>1,3,4</sup> · **Liyuan Wang**<sup>2,3,&#42;</sup> · **Xiaoxuan Jia**<sup>1,3,4,&#42;</sup>
 
-The author list is provisional.
+1. Center for Life Sciences and Artificial Intelligence, School of Life Sciences, Tsinghua University, Beijing, China
+2. Department of Psychological and Cognitive Sciences, Tsinghua University, Beijing, China
+3. IDG/McGovern Institute for Brain Research, Tsinghua University, Beijing, China
+4. Tsinghua-Peking Center for Life Sciences, Tsinghua University, Beijing, China
 
-Corresponding authors are **Liyuan Wang** and **Xiaoxuan Jia**. The manuscript is in preparation. Until the paper citation is available, cite the software as *NeuroPlato, inference preview v0.1.0* and include the commit identifier. For software questions, use the private repository’s [issue tracker](https://github.com/NeuroPlato/NeuroPlato/issues).
+<sup>&#42;</sup> Corresponding authors are **Liyuan Wang** and **Xiaoxuan Jia**.
+
+The manuscript is in preparation. Until the paper citation is available, cite the software as *NeuroPlato, inference preview v0.1.0* and include the commit identifier. For software questions, use the private repository’s [issue tracker](https://github.com/NeuroPlato/NeuroPlato/issues).
 
 ## License and acknowledgements
 
