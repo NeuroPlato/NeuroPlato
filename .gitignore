@@ -28,3 +28,5 @@ dist/
 /packs/
 /subject_paths/
 .env.*
+# Template unit-impulse responses only. Never include example recordings.
+!src/neuroplato/cortex/dspm.npz
