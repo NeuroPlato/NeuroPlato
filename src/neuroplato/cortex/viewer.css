@@ -34,3 +34,12 @@
   .np-views figure {width:100%;}
   .np-score:not(:empty) {margin:0; width:100%; text-align:center;}
 }
+.np-source [hidden]{display:none!important}
+.np-toolbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px 0 5px}
+.np-toolbar .np-modes:empty{display:none}
+.np-pick,.np-score{font-size:13px;text-align:center;color:#244763;white-space:pre-wrap;margin:6px auto 10px}
+.np-views canvas:focus-visible{outline:2px solid #1567ab;outline-offset:2px}
+.np-source .np-key i.np-diverge{background:linear-gradient(90deg,#134db8,white,#c91321);font:600 11px/13px Arial;text-align:center;color:#172e45;height:15px}
+.np-source .np-wipe{width:90%;margin:12px 5% 0;accent-color:#1668b6}
+.np-source .np-detail{margin-bottom:3px}
+@container (max-width:380px){.np-angles button,.np-modes button{padding:5px 4px;font-size:11px}}

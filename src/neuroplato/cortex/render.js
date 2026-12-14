@@ -23,11 +23,14 @@ async function createRenderer(atlas) {
   canvas.height = ch;
   const plane = canvas.getContext('2d');
   const field = plane.createImageData(cw, ch);
-  return function draw(target, values, scale) {
+  const signed = Array.from({length:511}, (_, i) => (i < 255 ? [19,77,184] : [201,19,33])
+    .map(v => 255 + Math.round((v-255)*Math.abs(i-255)/255)));
+  return function draw(target, values, scale, difference=false) {
+    if(target.width!==w){target.width=w;target.height=h}
     for (let q = 0, j = 0; q < pixels.length; q++, j += 3) {
       const value = values[ids[j]] * weights[j] + values[ids[j+1]] * weights[j+1]
                   + values[ids[j+2]] * weights[j+2];
-      const rgb = hot[Math.min(255, Math.max(0, Math.round(value * scale)))];
+      const rgb = difference ? signed[Math.max(0, Math.min(510, 255+Math.round(value*scale)))] : hot[Math.min(255, Math.max(0, Math.round(value * scale)))];
       const at = 4 * pixels[q];
       field.data[at] = rgb[0];
       field.data[at+1] = rgb[1];

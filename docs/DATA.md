@@ -74,14 +74,20 @@ The results were calculated from THINGS-EEG2 sub-01. Each presentation was embed
 
 ## EEG and MEG source estimates
 
-The demo uses a fixed [MNE-Python](https://mne.tools/) dSPM inverse on FreeSurfer fsaverage (ico-5). The display package stores vector responses to unit channel impulses at 3,155 visible sources and a checksum for each channel layout. No example recordings are stored in the template. The model receives the same inputs as before. Rankings and correlations are computed before rendering.
+The local demo uses a fixed [MNE-Python](https://mne.tools/) dSPM inverse on FreeSurfer fsaverage (ico-5). The template contains vector responses to unit channel impulses at 5,124 locations (the ico-4 subset of the original source space) and a checksum for each channel layout. It contains no example recordings. WebGL2 interpolates the field onto 20,484 half-inflated vertices. Drag or use arrow keys to rotate, scroll or pinch to zoom, and select a vertex to read the displayed values. The left hemisphere appears above the right. Grey marks the unlabelled medial wall. Without WebGL2 the viewer uses the original fixed lateral projection.
 
-The inverse uses identity noise covariance in normalized channel units, loose orientation 0.2, depth weighting 0.8 and λ² = 1/9. EEG uses an average reference and a 63-channel standard montage. The two MEG examples share a 271-channel helmet model. The display uses the three-component vector magnitude on the half-inflated lateral surface. Template geometry, channel preprocessing and approximate head position limit spatial resolution. These maps cannot identify the individual sources responsible for a model decision.
+The inverse uses identity noise covariance in normalized sensor units, loose orientation 0.2, depth weighting 0.8 and λ² = 1/9. EEG uses an average reference and a 63-channel standard montage. Both MEG examples share a 271-channel helmet model. Template geometry, signal preprocessing and approximate head position limit spatial resolution. These maps cannot identify the individual sources responsible for a model decision.
 
-For each 20 ms bin, we subtract the mean response across the reference images at every channel before projection. After projection, we subtract the mean magnitude at every source. Black denotes contrast at or below zero. Red, yellow and white indicate increasing positive contrast. The initial upper limit is the 99.5th percentile over all visible sources and times, pooled across the two maps when paired. Brightness divides that limit by the selected factor.
+The first 20 ms bin is centred at 10 ms. Early bins are already post-stimulus, so the viewer applies no temporal baseline correction. There are three ways to inspect the response.
 
-- **Decode** uses the 24 query images averaged over the same number of presentations. At the full repetition count it uses all 200 measured image means.
-- **Encode** uses all 200 test images. **Convert** uses the shared images. Predictions and measurements have separate means and a common colour scale.
+- **Full response** shows the vector magnitude of the projected response, retaining activity shared across images. Measurements average presentations before projection.
+- **Image contrast** subtracts each channel’s across-image mean for the current bin before projection, then subtracts each source’s mean magnitude after projection. Predictions and measurements use separate means. Partial Decode averages use the 24 queries at the same repetition count. Full averages and Encode use all 200 images. Convert uses the shared images.
+- **Evoked mean** in Decode averages the 200 measured responses over images before projection, independent of retrieval settings.
+
+Black through red and yellow to white shows increasing positive activity. Nonpositive contrasts appear black. At 1× brightness the upper limit is the 99.99th percentile over labelled cortical locations and time for the selected example, pooled across paired maps. The evoked mean uses its global maximum. **Difference** shows measurement minus prediction on a symmetric blue–white–red scale centred on zero, using the 99.99th percentile of the absolute difference. Brightness divides these limits by the chosen factor. The local Gradio viewer recomputes limits for the selected repetition count. The precomputed Lab holds them fixed across both conversion conditions using the larger limit.
+
+Sensor and source correlations retain image contrasts so a shared evoked response cannot inflate agreement. The model and sensor scores are unchanged. Source r uses unquantized signed contrasts at the original 3,155 lateral samples within a bin or pooled over all 50 bins. Only the display fields are quantized to 8 bits.
+
 - **README animation** holds the EEG view at 140–160 ms as repetitions increase. The MEG view uses 2× display brightness and advances every two 10 ms macaque frames. Each scale shows its current upper limit.
 
 Outlines use HCP-MMP1.0 (Glasser et al., 2016), grouped as V1–V3, V4, V3A/B, LO1–3, MT/MST, FFC and IPS1. The template and outlines retain their source terms.
