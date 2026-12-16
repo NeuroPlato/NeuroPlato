@@ -76,7 +76,7 @@ The study’s base-model dataset table lists 98 training individuals and 15 addi
 | [Alljoined-1.6M](https://huggingface.co/datasets/Alljoined/Alljoined-1.6M) | EEG | CC BY-NC-SA 4.0 on the dataset card |
 | [THINGS-EEG1](https://openneuro.org/datasets/ds003825) | EEG | CC0 on OpenNeuro. Check the specific distribution when using a mirror. |
 | [Active Visual Semantics](https://www.kietzmannlab.uni-osnabrueck.de/avs/data_access.html) | MEG | CC BY 4.0, with additional attribution and ethical-use guidance. Scene images have separate terms. |
-| [Natural Scenes Dataset](https://naturalscenesdataset.org/NSD_Data_Manual_v1.5.pdf#page=18) | fMRI | NSD Data Sharing and Usage Agreement. Participants’ files and dataset components are excluded. |
+| [Natural Scenes Dataset](https://naturalscenesdataset.org/) | fMRI | NSD Data Sharing and Usage Agreement. Participants’ files and dataset components are excluded. |
 | [CNeuroMod-THINGS](https://docs.cneuromod.ca/contents/license.html) | fMRI | CC0 for openly released participants. Access to sub-04 requires a separate agreement. |
 | [LAION-fMRI](https://laion-fmri.hebartlab.com/faq.html) | fMRI | CC0 for fMRI and derivatives. Stimuli are subject to a separate data use agreement and are excluded. |
 | [BOLD5000](https://bold5000-dataset.github.io/website/terms.html) | fMRI | CC0 for fMRI. Images and original annotations have separate terms. |
