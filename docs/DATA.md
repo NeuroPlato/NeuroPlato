@@ -108,6 +108,7 @@ The base study covers 12 datasets, counting THINGS-MEG and THINGS-fMRI separatel
 | [CNeuroMod-THINGS](https://docs.cneuromod.ca/contents/license.html) | fMRI | CC0 for openly released participants. Access to sub-04 requires a separate agreement. |
 | [LAION-fMRI](https://laion-fmri.hebartlab.com/faq.html) | fMRI | CC0 for fMRI and derivatives. Stimuli are subject to a separate data use agreement and are excluded. |
 | [BOLD5000](https://bold5000-dataset.github.io/website/terms.html) | fMRI | CC0 for fMRI. Images and original annotations have separate terms. |
+| [Sensorium 2022](https://gin.g-node.org/cajal/Sensorium2022) | Mouse two-photon calcium imaging | Used by the mouse calcium decoder and its example; not redistributed. Obtain the data from the original source under its terms. [Willeke et al., 2022](https://arxiv.org/abs/2206.08666) |
 | [Caption Scene Dataset](https://github.com/lishurui0612/caption_scene_dataset) | fMRI | Access the data through the linked Science Data Bank record. The companion repository uses CC BY-NC-ND 4.0. Confirm the terms of the data files separately. |
 
 ### Illustrations and attribution
