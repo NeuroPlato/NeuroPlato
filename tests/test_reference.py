@@ -2,10 +2,12 @@
 
 The weights repository holds, for individuals of each supported signal type, a few test presentations with the embeddings,
 image-tower outputs and generated responses that the research code produced for them (`reference/`). These tests
-need the weights (Hugging Face login while the repository is private, or NEUROPLATO_REPO=/path/to/local/copy) and are
-skipped without them.
+need the weights: set NEUROPLATO_REPO=NeuroPlato/neuroplato-base (about 1 GB download) or a local copy; they are skipped
+otherwise.
 """
 import json
+import os
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -17,20 +19,22 @@ from neuroplato import hub
 TOLERANCE = 1e-3  # largest absolute difference relative to the largest reference value
 
 
+def configured():
+    """Reference tests download about 1 GB, so they run only when a bundle is chosen explicitly."""
+    return bool(os.environ.get("NEUROPLATO_REPO")) or Path("weights/config.json").is_file()
+
+
 @pytest.fixture(scope="session")
 def model():
-    try:
-        hub.resolve()
-    except hub.MissingBundleError:
-        pytest.skip("no model bundle configured")
+    if not configured():
+        pytest.skip("set NEUROPLATO_REPO (e.g. NeuroPlato/neuroplato-base) or put the bundle in ./weights/")
     return npl.NeuroPlato.from_pretrained()
 
 
 def names():
-    try:
-        index = hub.fetch("reference/index.json")
-    except hub.MissingBundleError:
+    if not configured():
         return []
+    index = hub.fetch("reference/index.json")
     cases = json.loads(index.read_text())["reference"]
     if not cases or len(set(cases)) != len(cases):
         raise ValueError("Reference index must contain distinct test cases")

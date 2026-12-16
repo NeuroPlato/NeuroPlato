@@ -41,7 +41,7 @@
 
 ## News
 
-- **2026-12** · 📄 Paper on [arXiv](https://arxiv.org/abs/2612.24909) · 🎮 [live demo](https://huggingface.co/spaces/NeuroPlato/NeuroPlato) · 🧰 inference code and CLI here · 🤗 weights coming soon
+- **2026-12** · 📄 Paper on [arXiv](https://arxiv.org/abs/2612.24909) · 🎮 [live demo](https://huggingface.co/spaces/NeuroPlato/NeuroPlato) · 🧰 inference code and CLI here · 🤗 [weights](https://huggingface.co/NeuroPlato/neuroplato-base) of the arXiv v1 model
 
 ## Highlights
 
@@ -110,7 +110,7 @@ videos: Sensorium 2023 test clips · Bauer et al. 2025: our rerun of their seven
 
 | Checkpoint | Training data | Parameters | Weights license | Status |
 |:--|:--|--:|:--|:--|
-| `neuroplato-base` | All 12 datasets of the paper | 91.7M | Apache 2.0 | Coming soon |
+| [`neuroplato-base`](https://huggingface.co/NeuroPlato/neuroplato-base) | All 12 datasets of the paper (arXiv v1) | 91.7M | Apache 2.0 | ✅ Available |
 
 <sub>Excludes the frozen image encoder and per-subject fMRI projections · details in the [model card](docs/MODEL_CARD.md)</sub>
 
@@ -124,7 +124,7 @@ cd NeuroPlato
 python -m pip install ".[demo]"     # Python 3.10 or later
 ```
 
-Point to weights with `weights/` or `NEUROPLATO_REPO` ([layout](docs/MODEL_CARD.md#files)). No weights yet? Open [demo/replay.html](demo/replay.html) for an offline replay.
+`from_pretrained()` downloads the [weights](https://huggingface.co/NeuroPlato/neuroplato-base) (about 1 GB with examples) from Hugging Face on first use. For a local copy, use `weights/` or `NEUROPLATO_REPO` ([layout](docs/MODEL_CARD.md#files)). Offline replay without weights: [demo/replay.html](demo/replay.html).
 
 ### Command line
 
@@ -186,7 +186,7 @@ neuroplato demo
 |:--|:--|
 | Inference package, command line, [examples](examples/), tests | ✅ Available |
 | Offline replay and local demo | ✅ Available |
-| Model weights | 🔜 With the public release ([model zoo](#model-zoo)) |
+| Model weights | ✅ [Hugging Face](https://huggingface.co/NeuroPlato/neuroplato-base) ([model zoo](#model-zoo)) |
 | Mouse models (calcium imaging, Neuropixels) | 🔜 After the public release |
 | Hosted demo | ✅ [Hugging Face](https://huggingface.co/spaces/NeuroPlato/NeuroPlato) |
 | Training code | 🗓️ After paper acceptance |
@@ -201,11 +201,11 @@ python -m pip install ".[dev]"
 python -m pytest -q
 ```
 
-Unit tests run without weights. With a validation bundle, reference tests also compare the outputs with saved research outputs for all five signal types.
+Unit tests run without weights. With `NEUROPLATO_REPO=NeuroPlato/neuroplato-base` (or a local copy), reference tests also compare the outputs with saved research outputs for all five signal types.
 
 | Symptom | What to check |
 |:--|:--|
-| `No model bundle configured` | `weights/config.json` exists, or pass a bundle with `neuroplato --repo … info` |
+| Download from Hugging Face fails | Network access to huggingface.co, or a local copy via `weights/` or `neuroplato --repo … info` |
 | An example file is missing | The [example index](docs/DATA.md#example-recordings); model and data versions match |
 | Conversion reports no shared test images | Use THINGS-MEG and TVSD; THINGS-EEG2 has a different test set |
 
