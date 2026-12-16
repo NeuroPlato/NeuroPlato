@@ -5,6 +5,8 @@ All notable changes to this project are documented here. The format follows [Kee
 ## [Unreleased]
 
 ### Added
+- Mouse calcium decoder for Sensorium 2022 (`neuroplato.calcium`, weights `NeuroPlato/neuroplato-mouse-sensorium2022`) and `examples/05_mouse_sensorium2022.py`, which reproduces the 92.2 % of Fig. 5 from the official data; model card `docs/MODEL_CARD_MOUSE.md`.
+- `ImageFeatures(encoder=...)` loads a local copy of the vision encoder.
 - Continuous integration (ruff and weight-free tests on Python 3.10–3.12), issue and pull request templates.
 - `CITATION.cff`, contributing guide, code of conduct and this changelog.
 - README covers the full study: seven signal types in three species, with mouse calcium imaging and Neuropixels results and image and video reconstructions.

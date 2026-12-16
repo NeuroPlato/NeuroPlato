@@ -111,6 +111,7 @@ videos: Sensorium 2023 test clips · Bauer et al. 2025: our rerun of their seven
 | Checkpoint | Training data | Parameters | Weights license | Status |
 |:--|:--|--:|:--|:--|
 | [`neuroplato-base`](https://huggingface.co/NeuroPlato/neuroplato-base) | All 12 datasets of the paper (arXiv v1) | 91.7M | Apache 2.0 | ✅ Available |
+| [`neuroplato-mouse-sensorium2022`](https://huggingface.co/NeuroPlato/neuroplato-mouse-sensorium2022) | Sensorium 2022, four mice (fine-tuned decoder of Fig. 5) | 76.6M stored values | Apache 2.0 | ✅ Available |
 
 <sub>Excludes the frozen image encoder and per-subject fMRI projections · details in the [model card](docs/MODEL_CARD.md)</sub>
 
@@ -153,6 +154,8 @@ print(f"{(ranks == 0).sum().item()} of {len(ranks)} correct")
 
 More: [decode](examples/01_decode.py), [encode](examples/02_encode.py), [convert](examples/03_convert.py), [your own images](examples/04_your_own_images.py) (needs `".[vision]"` + the [ViT-H/14 image encoder](https://huggingface.co/h94/IP-Adapter/tree/main/models/image_encoder)).
 
+**Mouse calcium imaging (Sensorium 2022).** [`examples/05_mouse_sensorium2022.py`](examples/05_mouse_sensorium2022.py) reproduces the 92.2 % of Fig. 5 from the [official data](https://gin.g-node.org/cajal/Sensorium2022) with the released decoder ([model card](docs/MODEL_CARD_MOUSE.md)).
+
 ### Loading with `torch.hub`
 
 ```python
@@ -187,11 +190,12 @@ neuroplato demo
 | Inference package, command line, [examples](examples/), tests | ✅ Available |
 | Offline replay and local demo | ✅ Available |
 | Model weights | ✅ [Hugging Face](https://huggingface.co/NeuroPlato/neuroplato-base) ([model zoo](#model-zoo)) |
-| Mouse models (calcium imaging, Neuropixels) | 🔜 After the public release |
+| Mouse calcium decoder, Sensorium 2022 ([model card](docs/MODEL_CARD_MOUSE.md)) | ✅ [Hugging Face](https://huggingface.co/NeuroPlato/neuroplato-mouse-sensorium2022) · [example](examples/05_mouse_sensorium2022.py) |
+| Other mouse models (Neuropixels, Du et al. 2025, Sensorium 2023 video) | 🔜 After the public release |
 | Hosted demo | ✅ [Hugging Face](https://huggingface.co/spaces/NeuroPlato/NeuroPlato) |
 | Training code | 🗓️ After paper acceptance |
 
-<sub>Image and video reconstruction and the mouse models are described in the paper and are not part of this package yet.</sub>
+<sub>Image and video reconstruction and the other mouse models are described in the paper and are not part of this package yet.</sub>
 
 <details>
 <summary><b>Tests and troubleshooting</b></summary>

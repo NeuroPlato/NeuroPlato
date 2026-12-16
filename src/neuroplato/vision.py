@@ -19,7 +19,9 @@ FULL_RESOLUTION = (11,)  # 16 x 16 patch grid; the other layers are averaged 2 x
 
 
 class ImageFeatures:
-    def __init__(self, device: str | torch.device = "cpu", dtype: torch.dtype = torch.float32):
+    def __init__(self, device: str | torch.device = "cpu", dtype: torch.dtype = torch.float32, encoder: str | None = None):
+        """encoder: a local copy of the encoder folder (the ``models/image_encoder`` folder of ``h94/IP-Adapter``);
+        default: downloaded from the Hub."""
         try:
             from transformers import CLIPVisionModelWithProjection
 
@@ -30,7 +32,8 @@ class ImageFeatures:
         except ImportError as e:  # pragma: no cover
             raise ImportError('image features need the vision extra: pip install ".[vision]"') from e
         self.device, self.dtype = torch.device(device), dtype
-        self.encoder = CLIPVisionModelWithProjection.from_pretrained(ENCODER_REPO, subfolder=ENCODER_SUBFOLDER, torch_dtype=dtype).to(self.device).eval()
+        src = dict(pretrained_model_name_or_path=encoder) if encoder else dict(pretrained_model_name_or_path=ENCODER_REPO, subfolder=ENCODER_SUBFOLDER)
+        self.encoder = CLIPVisionModelWithProjection.from_pretrained(**src, torch_dtype=dtype).to(self.device).eval()
         self.processor = CLIPImageProcessor()  # 224 px, CLIP normalisation
 
     @torch.no_grad()
