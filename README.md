@@ -37,7 +37,7 @@
 
 <a href="assets/neuroplato_still.png"><img src="assets/neuroplato.webp" width="100%" alt="EEG source estimates accompany the retrieval of a crab from 200 images. An image and a human MEG recording independently predict macaque activity. The MEG source estimates step through time."></a>
 
-<h3 align="center">One model · 5 brain signals · 2 species · 3 tasks</h3>
+<h3 align="center">One model · 7 brain signals · 3 species · 3 tasks</h3>
 
 ## News
 
@@ -47,8 +47,9 @@
 
 <img src="assets/fig/overview_data_tasks.png" width="100%" alt="Training data of 119k natural images and 4.4M trials across EEG, MEG, fMRI, MUA and LFP, mapped into one shared space for decoding, encoding and conversion">
 
-- 🧠 **5 signals, 2 species, 1 model.** Human EEG · MEG · fMRI, macaque MUA · LFP. 4.4M trials, 12 datasets.
+- 🧠 **7 signals, 3 species, 1 model.** Human EEG · MEG · fMRI, macaque MUA · LFP, mouse calcium imaging · Neuropixels spikes.
 - 🎯 **96.3% from EEG.** Picks the seen image out of 200. Up to **99.8%** in macaque.
+- 🐭 **Mouse vision, decoded.** **92.2%** from calcium imaging, and the images and videos a mouse saw, reconstructed.
 - 🔁 **Brain → image, image → brain, human → macaque.** One set of weights does all three.
 - 📈 **Power-law scaling.** More compute, lower error, on every benchmark.
 
@@ -61,7 +62,7 @@
   <img src="assets/fig/results_light.png" width="100%" alt="Top-1 image retrieval: EEG 96.3% (THINGS-EEG2, 1 of 200 images), MEG 81.2% (THINGS-MEG, 1 of 200), fMRI 90.8% (THINGS-fMRI, 1 of 100), macaque MUA 99.5% and LFP 99.8% (TVSD, 1 of 100).">
 </picture>
 
-<sub>Top-1 retrieval on held-out images · repetitions averaged · mean of two training runs</sub>
+<sub>Top-1 retrieval on held-out images · human and macaque: repetitions averaged, mean of two training runs · mouse: fine-tuned on each data set</sub>
 
 | Benchmark | Signal | Individuals | Candidates | Chance | Top-1 |
 |:--|:--|--:|--:|--:|--:|
@@ -70,6 +71,9 @@
 | THINGS-fMRI | Human fMRI | 3 | 100 | 1.0% | **90.8%** |
 | TVSD | Macaque MUA | 2 | 100 | 1.0% | **99.5%** |
 | TVSD | Macaque LFP | 2 | 100 | 1.0% | **99.8%** |
+| Sensorium 2022 | Mouse calcium imaging | 5 | 100 | 1.0% | **92.2%** |
+| MTSD (this study) | Mouse Neuropixels spikes | 10 | 100 | 1.0% | **42.6%** |
+| Sensorium 2023 | Mouse calcium imaging, video | 10 | 48–312 clips | ≤ 2.1% | **37.3%** |
 
 **34.0%** from a *single* EEG trial · **25.9%** for EEG participants never seen in training · chance 0.5%
 
@@ -78,6 +82,14 @@
 <img src="assets/fig/decoding_examples.png" width="100%" alt="For each signal type, a seen image, the recorded activity over time and across sensors, and the five nearest candidate images in the shared space, with the seen image ranked first">
 
 <sub>Seen image outlined · reconstruction shown for illustration, not part of this package</sub>
+
+### What a mouse sees
+
+<img src="assets/fig/mouse_images.jpg" width="100%" alt="Greyscale natural images seen by a mouse and the coarse reconstructions NeuroPlato makes from calcium imaging">
+
+<img src="assets/fig/mouse_video.webp" width="100%" alt="Six one-second video clips seen by a mouse, next to the videos NeuroPlato reconstructs from calcium imaging">
+
+<sub>From calcium imaging · images: Du et al. 2025 (CC BY 4.0) · videos: Sensorium 2023 test clips; white outline: region reconstructed in earlier work</sub>
 
 ### Image → brain
 
@@ -173,10 +185,11 @@ neuroplato demo
 | Inference package, command line, [examples](examples/), tests | ✅ Available |
 | Offline replay and local demo | ✅ Available |
 | Model weights | 🔜 With the public release ([model zoo](#model-zoo)) |
+| Mouse models (calcium imaging, Neuropixels) | 🔜 After the public release |
 | Hosted demo | 🔜 With the public release |
 | Training code | 🗓️ After paper acceptance |
 
-<sub>Image reconstruction and the mouse models are not part of this package.</sub>
+<sub>Image and video reconstruction and the mouse models are described in the paper and are not part of this package yet.</sub>
 
 <details>
 <summary><b>Tests and troubleshooting</b></summary>
@@ -219,4 +232,4 @@ Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) and the [chang
 
 ## Acknowledgements
 
-Thanks to the participants and teams behind THINGS, THINGSplus, THINGS-EEG2, THINGS-data, TVSD and [all other datasets](docs/DATA.md), and to OpenCLIP, IP-Adapter, PyTorch, Hugging Face and Gradio.
+Thanks to the participants and teams behind THINGS, THINGSplus, THINGS-EEG2, THINGS-data, TVSD, Sensorium 2022 and 2023, Du et al. 2025, the Allen Brain Observatory and [all other datasets](docs/DATA.md), and to OpenCLIP, IP-Adapter, PyTorch, Hugging Face and Gradio.

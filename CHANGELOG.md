@@ -7,6 +7,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Added
 - Continuous integration (ruff and weight-free tests on Python 3.10–3.12), issue and pull request templates.
 - `CITATION.cff`, contributing guide, code of conduct and this changelog.
+- README covers the full study: seven signal types in three species, with mouse calcium imaging and Neuropixels results and image and video reconstructions.
 - README restructured: authors on top, highlights with overview figure, results rings (`scripts/plot_results.py`), decoding, encoding and scaling figures, model zoo and release status.
 - Social preview card (`assets/social-preview.png`, 1280×640) for the repository settings.
 - `torch.hub` entry point (`hubconf.py`), PyPI publishing workflow (Trusted Publishing) and a pre-commit configuration.

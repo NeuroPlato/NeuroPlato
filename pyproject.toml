@@ -16,7 +16,7 @@ authors = [
   { name = "Liyuan Wang" },
   { name = "Xiaoxuan Jia" },
 ]
-keywords = ["neuroscience", "foundation model", "brain decoding", "brain encoding", "EEG", "MEG", "fMRI", "electrophysiology"]
+keywords = ["neuroscience", "foundation model", "brain decoding", "brain encoding", "EEG", "MEG", "fMRI", "electrophysiology", "calcium imaging", "Neuropixels"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Intended Audience :: Science/Research",
