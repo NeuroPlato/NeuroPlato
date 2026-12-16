@@ -12,13 +12,13 @@
     <b>Liyuan Wang</b><sup>2,3,&#42;</sup> &nbsp;·&nbsp;
     <b>Xiaoxuan Jia</b><sup>1,3,4,&#42;</sup>
   </p>
-  <p><sub>
+  <p>
     <sup>1</sup>Center for Life Sciences and Artificial Intelligence, School of Life Sciences, Tsinghua University<br>
     <sup>2</sup>Department of Psychological and Cognitive Sciences, Tsinghua University<br>
     <sup>3</sup>IDG/McGovern Institute for Brain Research, Tsinghua University<br>
     <sup>4</sup>Tsinghua-Peking Center for Life Sciences, Tsinghua University, Beijing, China<br>
     <sup>&#42;</sup>Corresponding authors
-  </sub></p>
+  </p>
 
   <p>
     <a href="https://arxiv.org/abs/2612.24909"><img alt="arXiv 2612.24909" src="https://img.shields.io/badge/arXiv-2612.24909-b31b1b?style=for-the-badge"></a>&nbsp;<a href="https://neuroplato.github.io"><img alt="Project page" src="https://img.shields.io/badge/Project-Page-2a78d6?style=for-the-badge"></a>&nbsp;<img alt="Weights: coming soon" src="https://img.shields.io/badge/%F0%9F%A4%97_Weights-coming_soon-ffcc4d?style=for-the-badge">&nbsp;<a href="https://huggingface.co/spaces/NeuroPlato/NeuroPlato"><img alt="Demo on Hugging Face" src="https://img.shields.io/badge/%F0%9F%A4%97_Demo-Live-ffcc4d?style=for-the-badge"></a>
