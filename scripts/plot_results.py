@@ -1,58 +1,45 @@
-"""Draw assets/fig/results_{light,dark}.png from the numbers reported in the paper (needs matplotlib)."""
-import sys
+"""Draw the README results rings (assets/fig/results_{light,dark}.svg) from the numbers reported in the paper.
 
-import matplotlib
-
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-from matplotlib.patches import FancyBboxPatch  # noqa: E402
-
-out = sys.argv[1] if len(sys.argv) > 1 else "assets/fig"
-rows = [  # label, condition, NeuroPlato, baseline value, baseline name
-    ("THINGS-EEG2", "repetition-averaged · 200 candidates", 96.3, 69.8, "UBP projector"),
-    ("THINGS-MEG", "repetition-averaged · 200 candidates", 81.2, 61.4, "ATM-S"),
-    ("THINGS-fMRI", "repetition-averaged · 100 candidates", 90.8, 39.7, "UBP projector"),
-    ("THINGS-EEG2", "single trial · 200 candidates", 34.0, 16.6, "Universal Brain Model"),
+The PNGs in assets/fig were rendered from these SVGs with a headless browser at 2x scale.
+"""
+import math
+items = [  # signal, species, dataset, value, candidates, chance, colour light, colour dark
+  ("EEG", "Human", "THINGS-EEG2", 96.3, 200, 0.5, "#2a78d6", "#4b93ea"),
+  ("MEG", "Human", "THINGS-MEG", 81.2, 200, 0.5, "#eb6834", "#f07b4b"),
+  ("fMRI", "Human", "THINGS-fMRI", 90.8, 100, 1.0, "#3a3a38", "#c9c9c4"),
+  ("MUA", "Macaque", "TVSD", 99.5, 100, 1.0, "#1baf7a", "#2cc48d"),
+  ("LFP", "Macaque", "TVSD", 99.8, 100, 1.0, "#9460c9", "#a97ee0"),
 ]
-themes = {
-    "light": dict(bg="#ffffff", text="#191919", sub="#666666", grid="#e6e6e6", ours="#2a78d6", base="#8c8c8c"),
-    "dark": dict(bg="#0d1117", text="#efefef", sub="#9c9c9c", grid="#30363d", ours="#3d8fe8", base="#6e7681"),
-}
-plt.rcParams["font.family"] = ["Arial", "Helvetica", "DejaVu Sans"]
-for mode, t in themes.items():
-    fig, ax = plt.subplots(figsize=(9, 4.6), dpi=200)
-    fig.patch.set_facecolor(t["bg"])
-    ax.set_facecolor(t["bg"])
-    h, gap = 0.34, 0.06
-    for i, (name, cond, ours, base, bname) in enumerate(rows):
-        y = len(rows) - 1 - i
-        for val, color, off, lab in ((ours, t["ours"], h / 2 + gap / 2, f"{ours:.1f}%"),
-                                     (base, t["base"], -(h / 2 + gap / 2), f"{base:.1f}%  {bname}")):
-            ax.add_patch(FancyBboxPatch((0, y + off - h / 2), val, h, boxstyle="round,pad=0,rounding_size=0.6",
-                                        mutation_aspect=0.05, linewidth=0, facecolor=color))
-            ax.text(val + 1.2, y + off, lab, va="center", ha="left", fontsize=9.5, color=t["text"],
-                    fontweight="bold" if color == t["ours"] else "normal")
-        ax.text(-2, y + 0.12, name, ha="right", va="center", fontsize=10.5, color=t["text"], fontweight="bold")
-        ax.text(-2, y - 0.2, cond, ha="right", va="center", fontsize=8.2, color=t["sub"])
-    ax.set_xlim(0, 120)
-    ax.set_ylim(-0.6, len(rows) - 0.4)
-    ax.set_xticks([0, 25, 50, 75, 100])
-    ax.set_xticklabels([f"{v}%" for v in (0, 25, 50, 75, 100)], color=t["sub"], fontsize=8.5)
-    ax.set_yticks([])
-    ax.tick_params(axis="x", length=0)
-    ax.grid(axis="x", color=t["grid"], linewidth=0.8)
-    ax.set_axisbelow(True)
-    for s in ax.spines.values():
-        s.set_visible(False)
-    ax.set_xlabel("Top-1 image retrieval accuracy", color=t["sub"], fontsize=9)
-    fig.text(0.02, 0.95, "NeuroPlato vs the strongest baseline in the paper", fontsize=12.5, fontweight="bold", color=t["text"])
-    fig.text(0.02, 0.895, "Held-out test images, individuals included in training; NeuroPlato averages two training runs.",
-             fontsize=8.5, color=t["sub"])
-    for x0, c, lab in ((0.70, t["ours"], "NeuroPlato"), (0.84, t["base"], "Strongest baseline")):
-        fig.patches.append(FancyBboxPatch((x0, 0.947), 0.016, 0.03, transform=fig.transFigure, facecolor=c,
-                                          boxstyle="round,pad=0,rounding_size=0.004", linewidth=0))
-        fig.text(x0 + 0.022, 0.962, lab, fontsize=9, color=t["text"], va="center")
-    fig.subplots_adjust(left=0.30, right=0.97, top=0.84, bottom=0.12)
-    fig.savefig(f"{out}/results_{mode}.png", facecolor=t["bg"])
-    plt.close(fig)
-print("ok")
+
+
+def svg(mode):
+    dark = mode == "dark"
+    bg = "#0d1117" if dark else "#ffffff"
+    ink = "#f0f3f6" if dark else "#191919"
+    sub = "#9198a1" if dark else "#59636e"
+    track = "#262c36" if dark else "#eef0f3"
+    W, H, R, sw = 1600, 470, 118, 26
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">',
+           f'<rect width="{W}" height="{H}" fill="{bg}"/>',
+           '<style>text{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}</style>']
+    step = W / len(items)
+    for i, (sig, sp, ds, v, cand, ch, cl, cd) in enumerate(items):
+        col = cd if dark else cl
+        cx, cy = step * (i + .5), 160
+        circ = 2 * math.pi * R
+        out.append(f'<circle cx="{cx}" cy="{cy}" r="{R}" fill="none" stroke="{track}" stroke-width="{sw}"/>')
+        out.append(f'<circle cx="{cx}" cy="{cy}" r="{R}" fill="none" stroke="{col}" stroke-width="{sw}" stroke-linecap="round" '
+                   f'stroke-dasharray="{circ * v / 100:.1f} {circ:.1f}" transform="rotate(-90 {cx} {cy})"/>')
+        out.append(f'<text x="{cx}" y="{cy + 14}" text-anchor="middle" font-size="56" font-weight="700" fill="{ink}">{v:.1f}<tspan font-size="30" dx="2">%</tspan></text>')
+        out.append(f'<text x="{cx}" y="{cy + 50}" text-anchor="middle" font-size="19" fill="{sub}">{v / ch:.0f}× chance</text>')
+        out.append(f'<rect x="{cx - 64}" y="{cy + R + 46}" width="16" height="16" rx="4" fill="{col}"/>')
+        out.append(f'<text x="{cx - 40}" y="{cy + R + 60}" font-size="27" font-weight="700" fill="{ink}">{sig}</text>')
+        out.append(f'<text x="{cx}" y="{cy + R + 96}" text-anchor="middle" font-size="21" fill="{sub}">{sp} · {ds}</text>')
+        out.append(f'<text x="{cx}" y="{cy + R + 126}" text-anchor="middle" font-size="21" fill="{sub}">1 of {cand} images</text>')
+    out.append('</svg>')
+    return "\n".join(out)
+
+
+if __name__ == "__main__":
+    for m in ("light", "dark"):
+        open(f"assets/fig/results_{m}.svg", "w").write(svg(m))
