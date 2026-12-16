@@ -13,17 +13,16 @@
     <b>Xiaoxuan Jia</b><sup>1,3,4,&#42;</sup>
   </p>
   <p><sub>
-    <sup>1</sup>Center for Life Sciences and Artificial Intelligence, School of Life Sciences, Tsinghua University &nbsp;
+    <sup>1</sup>Center for Life Sciences and Artificial Intelligence, School of Life Sciences, Tsinghua University<br>
     <sup>2</sup>Department of Psychological and Cognitive Sciences, Tsinghua University<br>
-    <sup>3</sup>IDG/McGovern Institute for Brain Research, Tsinghua University &nbsp;
-    <sup>4</sup>Tsinghua-Peking Center for Life Sciences, Tsinghua University &nbsp;·&nbsp; Beijing, China<br>
+    <sup>3</sup>IDG/McGovern Institute for Brain Research, Tsinghua University<br>
+    <sup>4</sup>Tsinghua-Peking Center for Life Sciences, Tsinghua University, Beijing, China<br>
     <sup>&#42;</sup>Corresponding authors
   </sub></p>
 
-  <a href="https://github.com/NeuroPlato/neuroplato.github.io/blob/main/paper/NeuroPlato_arXiv_v1.pdf"><img alt="Paper" src="https://img.shields.io/badge/Paper-PDF-b31b1b?style=for-the-badge"></a>
-  <a href="https://neuroplato.github.io"><img alt="Project page" src="https://img.shields.io/badge/Project-Page-2a78d6?style=for-the-badge"></a>
-  <img alt="Weights: coming soon" src="https://img.shields.io/badge/%F0%9F%A4%97_Weights-coming_soon-ffcc4d?style=for-the-badge">
-  <img alt="Demo: coming soon" src="https://img.shields.io/badge/%F0%9F%A4%97_Demo-coming_soon-ffcc4d?style=for-the-badge">
+  <p>
+    <a href="https://github.com/NeuroPlato/neuroplato.github.io/blob/main/paper/NeuroPlato_arXiv_v1.pdf"><img alt="Paper" src="https://img.shields.io/badge/Paper-PDF-b31b1b?style=for-the-badge"></a>&nbsp;<a href="https://neuroplato.github.io"><img alt="Project page" src="https://img.shields.io/badge/Project-Page-2a78d6?style=for-the-badge"></a>&nbsp;<img alt="Weights: coming soon" src="https://img.shields.io/badge/%F0%9F%A4%97_Weights-coming_soon-ffcc4d?style=for-the-badge">&nbsp;<img alt="Demo: coming soon" src="https://img.shields.io/badge/%F0%9F%A4%97_Demo-coming_soon-ffcc4d?style=for-the-badge">
+  </p>
 
   <p>
     <a href="#results">Results</a> ·
