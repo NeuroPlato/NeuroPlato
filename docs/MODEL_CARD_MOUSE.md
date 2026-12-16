@@ -48,6 +48,7 @@ python examples/05_mouse_sensorium2022.py --data /path/to/Sensorium2022 --device
 The script reads the official zip files of the five recordings. It checks that the neuron order and the standardisation statistics match the decoder, then scores the 100 test images of every recording. In Python:
 
 ```python
+import torch
 from neuroplato.calcium import MouseCalciumDecoder, identify
 
 model = MouseCalciumDecoder.from_pretrained(device="cuda")
