@@ -92,7 +92,8 @@ def cmd_convert(a) -> None:
 
 def cmd_demo(a) -> None:
     try:
-        import gradio, plotly  # noqa: F401
+        import gradio  # noqa: F401
+        import plotly  # noqa: F401
     except ImportError as e:
         raise SystemExit(f"The demo needs the optional packages: python -m pip install '.[demo]'  ({e})")
     from .demo import launch

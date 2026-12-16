@@ -1,0 +1,15 @@
+name: Question or feature request
+description: Ask how to use NeuroPlato with your recordings, or suggest an improvement
+labels: [question]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Question or request
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Signal type, number of sensors or voxels, sampling rate, dataset, and what you have tried.
