@@ -386,10 +386,10 @@ def build(repo=None, device="cpu"):
 
     with gr.Blocks(title="NeuroPlato demo") as app:
         gr.HTML(f"<div id='np-head'>{_wordmark()}"
-                f"<p>One model for decoding, encoding and conversion of visual brain responses · {params:.1f}M parameters · running on {device}</p></div>")
+                f"<p>Human EEG · MEG · fMRI · macaque MUA · LFP · {params:.1f}M parameters · {device}</p></div>")
         with gr.Tabs():
             with gr.Tab("Decode · brain → image"):
-                gr.Markdown("Pick a recording and an image. The model embeds the single presentations of that image, averages them and looks for the nearest among all test images of the data set.")
+                gr.Markdown("**Which image was seen?** Pick a recording and an image, and NeuroPlato searches every test image.")
                 with gr.Row():
                     with gr.Column(scale=5):
                         d_name = gr.Dropdown(choices, value=names[0], label="Recording")
@@ -398,13 +398,13 @@ def build(repo=None, device="cpu"):
                         d_curve = gr.Plot(show_label=False)
                     with gr.Column(scale=6):
                         d_verdict = gr.HTML()
-                        gr.HTML("<div class='np-note'>Decoded: the five nearest of all candidates. The frame marks the image that was shown.</div>")
+                        gr.HTML("<div class='np-note'>Top 5 · frame = the image that was shown</div>")
                         d_hits = gr.HTML()
                         d_rec = gr.Plot(show_label=False, visible=False)
                         d_source = cortex.viewer()
                 d_pos = gr.State(0)
             with gr.Tab("Encode · image → brain") as e_tab:
-                gr.Markdown("Choose an image to compare the predicted response with the measurement. For EEG and MEG, move the time slider to explore both source estimates together.")
+                gr.Markdown("**Image in, brain response out.** Pick an image and compare the prediction with the measurement.")
                 with gr.Row():
                     with gr.Column(scale=4):
                         e_name = gr.Dropdown(choices, value=next((n for n in names if "meg" in n), names[0]), label="Individual to predict")
@@ -416,7 +416,7 @@ def build(repo=None, device="cpu"):
                         e_acc = gr.Plot(show_label=False)
                 e_pos = gr.State(0)
             with gr.Tab("Convert · brain → brain") as c_tab:
-                gr.Markdown("Pick a source recording and a target individual. The model predicts what the target's sensors would have recorded, from the source recording alone.")
+                gr.Markdown("**One brain into another.** Predict what another person, signal type or species would have recorded.")
                 with gr.Row():
                     with gr.Column(scale=4):
                         c_src = gr.Dropdown(choices, value=next((n for n in names if "meg" in n), names[0]), label="Source recording")
