@@ -34,6 +34,7 @@ preferred-citation:
       given-names: Liyuan
     - family-names: Jia
       given-names: Xiaoxuan
-  journal: "arXiv preprint"
+  journal: "arXiv preprint arXiv:2612.24909"
   year: 2026
-  # Add the arXiv identifier and DOI here when the paper is announced.
+  doi: "10.48550/arXiv.2612.24909"
+  url: "https://arxiv.org/abs/2612.24909"
