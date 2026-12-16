@@ -176,9 +176,9 @@ neuroplato demo
 
 ## Architecture
 
-<img src="assets/fig/architecture.png" width="100%" alt="Model architecture with sensor and temporal tokenization, attention, shared representations and read-outs">
+<img src="assets/fig/architecture.png" width="100%" alt="Architecture: a sensor embedding of the sensor descriptors conditions one tokenizer per neural modality; eight blocks of multimodal self-attention and projection heads lead to the shared space, which a frozen vision transformer with a projection head also reaches from the image; a source-mixing detokenizer leads back to any target recording, and a neural conditioner with a frozen diffusion model to images">
 
-<sub>Sensor-aware tokenizers → shared Transformer → one space with images → read-outs to any sensor</sub>
+<sub>Paper Fig. 1c · sensor-aware tokenizers → shared multimodal self-attention → one space with images → source-mixing detokenizer to any sensor, neural conditioner + diffusion model to images</sub>
 
 ## Release status
 
