@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Continuous integration (ruff and weight-free tests on Python 3.10–3.12), issue and pull request templates.
 - `CITATION.cff`, contributing guide, code of conduct and this changelog.
 - README badges, highlights, news, planned checkpoints, baseline comparison table and figure (`scripts/plot_results.py`).
+- Social preview card (`assets/social-preview.png`, 1280×640) for the repository settings.
 - `torch.hub` entry point (`hubconf.py`), PyPI publishing workflow (Trusted Publishing), Dependabot for GitHub Actions and a pre-commit configuration.
 
 ## [0.1.0] - unreleased
