@@ -85,11 +85,12 @@
 
 ### What a mouse sees
 
-<img src="assets/fig/mouse_images.jpg" width="100%" alt="Greyscale natural images seen by a mouse and the coarse reconstructions NeuroPlato makes from calcium imaging">
+<img src="assets/fig/mouse_images.jpg" width="100%" alt="Six greyscale natural images seen by a mouse, the reconstructions NeuroPlato makes from calcium imaging, and the reconstructions of encoder inversion (Cobos et al. 2022)">
 
-<img src="assets/fig/mouse_video.webp" width="100%" alt="Six one-second video clips seen by a mouse, next to the videos NeuroPlato reconstructs from calcium imaging">
+<p align="center"><img src="assets/fig/mouse_video.webp" width="72%" alt="Six one-second video clips seen by a mouse, the videos NeuroPlato reconstructs from calcium imaging, and the reconstructions of Bauer et al. 2025, played in sync"></p>
 
-<sub>From calcium imaging · images: Du et al. 2025 (CC BY 4.0) · videos: Sensorium 2023 test clips; white outline: region reconstructed in earlier work</sub>
+<p><sub>Calcium imaging of one mouse · images: Du et al. 2025 (CC BY 4.0) · encoder inversion: Cobos et al. 2022, uniform grey where it does not reconstruct<br>
+videos: Sensorium 2023 test clips · Bauer et al. 2025: our rerun of their seven-model ensemble · white outline: the region they reconstruct (14.2% of the frame)</sub></p>
 
 ### Image → brain
 
