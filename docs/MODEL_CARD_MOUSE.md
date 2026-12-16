@@ -73,7 +73,7 @@ Top-1 identification among the 100 test images of each recording (official test 
 
 Release columns: the example script run on the official zip files. "Paper precision" is how the paper evaluated: vision encoder in float16, and decoder and image tower under bfloat16 autocast. In float32, a few close calls change. On identical inputs, the release code and the research code agree to a cosine similarity of 0.9999999.
 
-The held-out mouse was never used to train the decoder. Its neuron weights come from the descriptions alone, with no per-neuron correction. However, the tuning fingerprints are computed from that mouse's own training image–response pairs. This is a few-shot setting without weight update, not a zero-shot one.
+The held-out mouse was never used to train the decoder. Its neuron weights come from the descriptions alone, with no per-neuron correction. However, the tuning fingerprints are computed from that mouse's own training image–response pairs. This is a few-shot setting without weight update.
 
 ## Intended use and limits
 

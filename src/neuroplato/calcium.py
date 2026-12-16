@@ -26,8 +26,7 @@ neuron order of the official data release, so this decoder reads the recordings 
 * ``role == "train"``: the four mice whose training images the decoder was fine-tuned on;
 * ``role == "held_out"``: one further mouse whose responses were never used to train the decoder. Its neuron weights
   come from the descriptions alone (no per-neuron correction), but the tuning fingerprint of each neuron is computed
-  from that mouse's own training image-response pairs, so this is a few-shot setting without weight update, not a
-  zero-shot one.
+  from that mouse's own training image-response pairs, so this is a few-shot setting without weight update.
 
     from neuroplato.calcium import MouseCalciumDecoder
     model = MouseCalciumDecoder.from_pretrained()
