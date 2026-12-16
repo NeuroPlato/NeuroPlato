@@ -72,7 +72,7 @@
 | TVSD | Macaque MUA | 2 | 100 | 1.0% | **99.5%** |
 | TVSD | Macaque LFP | 2 | 100 | 1.0% | **99.8%** |
 | Sensorium 2022 | Mouse calcium imaging | 5 | 100 | 1.0% | **92.2%** |
-| MTSD (this study) | Mouse Neuropixels spikes | 10 | 100 | 1.0% | **42.6%** |
+| MTSD | Mouse Neuropixels spikes | 10 | 100 | 1.0% | **42.6%** |
 | Sensorium 2023 | Mouse calcium imaging, video | 10 | 48–312 clips | ≤ 2.1% | **37.3%** |
 
 **34.0%** from a *single* EEG trial · **25.9%** for EEG participants never seen in training · chance 0.5%
@@ -109,8 +109,7 @@
 
 | Checkpoint | Training data | Parameters | Weights license | Status |
 |:--|:--|--:|:--|:--|
-| `neuroplato-base` | All 12 datasets of the paper | 91.7M | CC BY-NC 4.0 | Coming soon |
-| `neuroplato-base-open` | Datasets whose terms allow commercial use | 91.7M | Apache 2.0 | Planned |
+| `neuroplato-base` | All 12 datasets of the paper | 91.7M | Apache 2.0 | Coming soon |
 
 <sub>Excludes the frozen image encoder and per-subject fMRI projections · details in the [model card](docs/MODEL_CARD.md)</sub>
 
@@ -230,7 +229,7 @@ Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) and the [chang
 ## License
 
 - **Code** · [Apache 2.0](LICENSE)
-- **Weights** · `neuroplato-base` [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) (some training data is non-commercial) · `neuroplato-base-open` Apache 2.0
+- **Weights** · [Apache 2.0](LICENSE), same as the code
 - **Data and pictures** · their [own terms](docs/DATA.md#sources-and-terms)
 
 ## Acknowledgements
