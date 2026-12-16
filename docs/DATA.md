@@ -1,6 +1,6 @@
 # Data
 
-The code repository contains a scored replay, concept illustrations and a template for rendering cortical source estimates. Neural recordings, source cards, model weights, precomputed features and test fixtures stay in a separate bundle. The tables describe the local validation bundle.
+The code repository contains a scored replay, concept illustrations and a template for rendering cortical source estimates. Neural recordings, source cards, model weights, precomputed features and test fixtures are in the [weights repository](https://huggingface.co/NeuroPlato/neuroplato-base) on Hugging Face, which the tables describe.
 
 ## 1. What the model reads
 
@@ -48,7 +48,7 @@ For a new recording, the sensor geometry and the appropriate metadata must alrea
 
 ## Example recordings
 
-The validation bundle holds nine example files. Each file has presentations of a subset of images, a full candidate gallery of image embeddings, trial labels and the measured mean response in scoring bins. `neuroplato examples` reads the index. `load_example` loads the selected file on demand.
+The weights repository holds nine example files. Each file has presentations of a subset of images, a full candidate gallery of image embeddings, trial labels and the measured mean response in scoring bins. `neuroplato examples` reads the index. `load_example` loads the selected file on demand.
 
 | Example ID | Queries × repeats | Candidates | Channels or voxels | Samples | Size |
 |:--|--:|--:|--:|--:|--:|
@@ -94,7 +94,7 @@ Outlines use HCP-MMP1.0 (Glasser et al., 2016), grouped as V1–V3, V4, V3A/B, L
 
 ## Sources and terms
 
-The base study covers 12 datasets, counting THINGS-MEG and THINGS-fMRI separately. Only the first three rows below contribute example recordings to the local validation bundle. Researchers should obtain full datasets from the original providers. Each source governs its own files.
+The base study covers 12 datasets, counting THINGS-MEG and THINGS-fMRI separately. Only the first three rows below contribute example recordings to the weights repository. Researchers should obtain full datasets from the original providers. Each source governs its own files.
 
 | Dataset | Recording | Source terms and access |
 |:--|:--|:--|

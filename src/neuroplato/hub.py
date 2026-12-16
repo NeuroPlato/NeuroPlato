@@ -14,22 +14,20 @@ import os
 from pathlib import Path
 
 
+DEFAULT_REPO = "NeuroPlato/neuroplato-base"  # weights of the arXiv v1 paper (2612.24909)
+
+
 class MissingBundleError(RuntimeError):
     """The caller has not configured a local or Hub bundle."""
 
 
 def resolve(repo: str | os.PathLike | None = None) -> str:
-    # No default Hub download until a checkpoint has been selected for release.
     value = str(repo) if repo is not None else os.environ.get("NEUROPLATO_REPO")
     if value:
         return value
     if Path("weights/config.json").is_file():
         return "weights"
-    raise MissingBundleError(
-        "No model bundle configured. Set NEUROPLATO_REPO to a local bundle or an accessible "
-        "Hub repository, or put the bundle in ./weights/. For a replay without weights, "
-        "open demo/replay.html in the code repository."
-    )
+    return DEFAULT_REPO
 
 
 def fetch(filename: str, repo: str | os.PathLike | None = None, revision: str | None = None) -> Path:
@@ -48,9 +46,9 @@ def fetch(filename: str, repo: str | os.PathLike | None = None, revision: str | 
         return Path(hf_hub_download(repo, filename, revision=revision))
     except (RepositoryNotFoundError, GatedRepoError) as e:
         raise RuntimeError(
-            f"Cannot read {repo!r} on the Hugging Face Hub. While the repository is private you need access to it and a "
-            "login on this machine: run `hf auth login` (or set HF_TOKEN). To use a local copy instead, pass its folder "
-            "or set NEUROPLATO_REPO=/path/to/folder."
+            f"Cannot read {repo!r} on the Hugging Face Hub. Check the repository name, or log in with `hf auth login` "
+            "(or set HF_TOKEN) if it is private. To use a local copy instead, pass its folder or set "
+            "NEUROPLATO_REPO=/path/to/folder."
         ) from e
 
 

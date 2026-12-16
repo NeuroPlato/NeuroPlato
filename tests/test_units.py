@@ -38,14 +38,12 @@ def test_bin_time_and_pearson():
     assert torch.allclose(pearson(a, 2 * a + 1), torch.ones(3, 4), atol=1e-5)
 
 
-def test_bundle_resolution_is_local_by_default(monkeypatch, tmp_path):
-    import pytest
+def test_bundle_resolution(monkeypatch, tmp_path):
     from neuroplato import hub
 
     monkeypatch.chdir(tmp_path)
     monkeypatch.delenv("NEUROPLATO_REPO", raising=False)
-    with pytest.raises(hub.MissingBundleError, match="replay"):
-        hub.resolve()
+    assert hub.resolve() == hub.DEFAULT_REPO == "NeuroPlato/neuroplato-base"
     folder = tmp_path / "weights"
     folder.mkdir()
     cfg = folder / "config.json"

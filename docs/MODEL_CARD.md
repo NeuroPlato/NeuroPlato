@@ -11,7 +11,7 @@ tags:
 
 # NeuroPlato · Base inference model
 
-This card documents the base model used to check the [inference package](https://github.com/NeuroPlato/NeuroPlato). Its weights are not released yet.
+This card documents the base model of the [inference package](https://github.com/NeuroPlato/NeuroPlato), as used for the results of [arXiv:2612.24909](https://arxiv.org/abs/2612.24909) (version 1). The weights are on [Hugging Face](https://huggingface.co/NeuroPlato/neuroplato-base).
 
 ## Model description
 
@@ -27,7 +27,7 @@ The model uses 64 latent sources for temporal signals, 256 spatial patches for f
 
 ## Files
 
-The **local validation bundle** uses this layout. No model files or trial arrays are included in Git.
+The [weights repository](https://huggingface.co/NeuroPlato/neuroplato-base) uses this layout. No model files or trial arrays are included in Git.
 
 | Relative path | Role |
 |:--|:--|
@@ -37,9 +37,9 @@ The **local validation bundle** uses this layout. No model files or trial arrays
 | `examples/pictures/` | 372 THINGSplus concept illustrations for the live demo |
 | `reference/index.json` and `reference/<dataset>/<individual>.npz` | Nine sets of reference inputs and research outputs for numerical checks |
 
-## Using a local bundle
+## Usage
 
-Install the code as described in the [quickstart](https://github.com/NeuroPlato/NeuroPlato#quickstart). Put the bundle under `weights/` or point `NEUROPLATO_REPO` to its directory before starting Python.
+Install the code as described in the [quickstart](https://github.com/NeuroPlato/NeuroPlato#quickstart). `from_pretrained()` downloads the weights repository into the Hugging Face cache on first use. To use a local copy instead, put it under `weights/` or point `NEUROPLATO_REPO` to it.
 
 ```python
 import neuroplato as npl
@@ -62,7 +62,7 @@ This model supports research on visual responses to controlled stimuli. Use reco
 - **New individuals.** Recording geometry, calibration and preprocessing matter. An unseen participant needs a compatible card. An absent participant-specific fMRI projection changes the inference path for affected datasets.
 - **Response scale.** Predictions are in model-normalized units. Evaluate correlation across shared images. A pattern correlation within one image has a different interpretation.
 - **Distribution shift.** The validation sets cover a limited range of visual stimuli, tasks and recording hardware. Performance outside these conditions is unknown.
-- **Scope.** Image reconstruction, mouse recordings and training are outside this inference preview.
+- **Scope.** Image reconstruction, mouse recordings and training are outside this release.
 
 ## Training data and provenance
 
@@ -86,7 +86,7 @@ The experimental photographs are excluded. Display images come from the [THINGSp
 
 ## Evaluation
 
-Image retrieval on held-out images for participants included in training. The study averaged two runs and pooled repeated presentations. These results are for the base study protocol in Fig. 2b, separate from the offline replay and the forthcoming checkpoint.
+Image retrieval on held-out images for participants included in training. The study averaged two runs and pooled repeated presentations. These results are for the base study protocol in Fig. 2b. The released checkpoint is one of the two runs, so scores measured with it alone can differ slightly.
 
 | Benchmark | Candidates | Chance | Top-1 |
 |:--|--:|--:|--:|
@@ -100,7 +100,7 @@ With individuals held out, THINGS-EEG2 top-1 accuracy was 25.9%. The reference f
 
 ## License and credit
 
-[Apache 2.0](https://github.com/NeuroPlato/NeuroPlato/blob/main/LICENSE) applies to the original inference code. The weights of `neuroplato-base`, trained on all datasets listed below, will be released under the same Apache 2.0 license. The datasets themselves keep their own terms, listed below. This preview grants no permission to redistribute checkpoints, data, figures or third-party components.
+[Apache 2.0](https://github.com/NeuroPlato/NeuroPlato/blob/main/LICENSE) applies to the original inference code. The weights of `neuroplato-base`, trained on all datasets listed above, are released under the same Apache 2.0 license. The recording extracts in the weights repository keep the terms of their datasets (THINGS-EEG2 and TVSD: CC BY 4.0; THINGS-data: CC0 1.0), and the training datasets keep their own terms, listed above.
 
 ### Authors and affiliations
 
