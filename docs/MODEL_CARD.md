@@ -11,7 +11,7 @@ tags:
 
 # NeuroPlato · Base inference model
 
-**Private validation preview.** This card documents the base model used to check the [inference package](https://github.com/NeuroPlato/NeuroPlato). Checkpoint distribution is on hold while the multimodal latent prediction experiments run. The selected model will need its own evaluation, file inventory and license review before distribution through the NeuroPlato organization on Hugging Face.
+This card documents the base model used to check the [inference package](https://github.com/NeuroPlato/NeuroPlato). Its weights are not released yet.
 
 ## Model description
 
@@ -113,4 +113,4 @@ With individuals held out, THINGS-EEG2 top-1 accuracy was 25.9%. The reference f
 
 <sup>&#42;</sup> Corresponding authors are **Liyuan Wang** and **Xiaoxuan Jia**.
 
-The manuscript is in preparation. For the software, cite *NeuroPlato, inference preview v0.1.0* with the [code repository](https://github.com/NeuroPlato/NeuroPlato) and exact commit.
+Please cite the paper: Li, D., Ye, F., Wang, L. & Jia, X. *A foundation model of visual brain activity across modalities and species*. arXiv preprint (2026).
