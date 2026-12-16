@@ -86,7 +86,7 @@ ranks = npl.rank_of(queries, ex.gallery_z, labels)
 print(f"{(ranks == 0).sum().item()} of {len(ranks)} correct")
 ```
 
-With the validation bundle this prints `6 of 24 correct`. More: [decode](examples/01_decode.py), [encode](examples/02_encode.py), [convert](examples/03_convert.py), [your own images](examples/04_your_own_images.py) (needs `".[vision]"` and the frozen [ViT-H/14 image encoder](https://huggingface.co/h94/IP-Adapter/tree/main/models/image_encoder), about 2.5 GB).
+With the validation bundle this prints `6 of 24 correct`. The same model also loads through `torch.hub.load("NeuroPlato/NeuroPlato", "neuroplato", repo=...)`. More: [decode](examples/01_decode.py), [encode](examples/02_encode.py), [convert](examples/03_convert.py), [your own images](examples/04_your_own_images.py) (needs `".[vision]"` and the frozen [ViT-H/14 image encoder](https://huggingface.co/h94/IP-Adapter/tree/main/models/image_encoder), about 2.5 GB).
 
 ## Demo
 
@@ -121,6 +121,11 @@ The neural tokenizer combines sensor geometry with a trial’s signal. A shared 
 ## Results
 
 Top-1 image retrieval on held-out test images for individuals included in training, from the paper. Repeated presentations are averaged, and results average two training runs. The baseline column gives the strongest method reported in the paper for the same benchmark and condition.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/fig/results_dark.png">
+  <img src="assets/fig/results_light.png" width="100%" alt="Top-1 retrieval accuracy of NeuroPlato against the strongest baseline in the paper: THINGS-EEG2 96.3% vs 69.8% (UBP projector), THINGS-MEG 81.2% vs 61.4% (ATM-S), THINGS-fMRI 90.8% vs 39.7% (UBP projector), THINGS-EEG2 single trial 34.0% vs 16.6% (Universal Brain Model).">
+</picture>
 
 | Benchmark | Individuals | Candidates | Chance | NeuroPlato | Strongest baseline |
 |:--|--:|--:|--:|--:|:--|

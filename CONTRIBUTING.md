@@ -12,7 +12,7 @@ Thanks for your interest. Bug reports, questions about using NeuroPlato with you
 
 ```bash
 python -m pip install -e ".[dev]"
-python -m pip install ruff
+pre-commit install        # optional: run ruff and basic file checks before each commit
 ruff check .
 python -m pytest -q
 ```

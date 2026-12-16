@@ -37,7 +37,7 @@ dependencies = [
 [project.optional-dependencies]
 demo = ["gradio>=6.0", "plotly>=5.20", "pillow>=10"]
 vision = ["transformers>=4.44", "pillow>=10"]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "ruff>=0.6", "pre-commit>=3"]
 all = ["neuroplato[demo,vision,dev]"]
 
 [project.urls]
