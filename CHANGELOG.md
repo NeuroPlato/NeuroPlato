@@ -9,7 +9,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - `CITATION.cff`, contributing guide, code of conduct and this changelog.
 - README restructured: authors on top, highlights with overview figure, results rings (`scripts/plot_results.py`), decoding, encoding and scaling figures, model zoo and release status.
 - Social preview card (`assets/social-preview.png`, 1280×640) for the repository settings.
-- `torch.hub` entry point (`hubconf.py`), PyPI publishing workflow (Trusted Publishing), Dependabot for GitHub Actions and a pre-commit configuration.
+- `torch.hub` entry point (`hubconf.py`), PyPI publishing workflow (Trusted Publishing) and a pre-commit configuration.
 
 ## [0.1.0] - unreleased
 
