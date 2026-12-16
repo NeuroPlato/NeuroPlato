@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+message: "If you use NeuroPlato, please cite the paper below."
+title: "NeuroPlato"
+type: software
+license: Apache-2.0
+repository-code: "https://github.com/NeuroPlato/NeuroPlato"
+url: "https://neuroplato.github.io"
+authors:
+  - family-names: Li
+    given-names: Dongyang
+  - family-names: Ye
+    given-names: Fan
+  - family-names: Wang
+    given-names: Liyuan
+  - family-names: Jia
+    given-names: Xiaoxuan
+keywords:
+  - neuroscience
+  - foundation model
+  - brain decoding
+  - brain encoding
+  - EEG
+  - MEG
+  - fMRI
+preferred-citation:
+  type: article
+  title: "A foundation model of visual brain activity across modalities and species"
+  authors:
+    - family-names: Li
+      given-names: Dongyang
+    - family-names: Ye
+      given-names: Fan
+    - family-names: Wang
+      given-names: Liyuan
+    - family-names: Jia
+      given-names: Xiaoxuan
+  journal: "arXiv preprint"
+  year: 2026
+  # Add the arXiv identifier and DOI here when the paper is announced.

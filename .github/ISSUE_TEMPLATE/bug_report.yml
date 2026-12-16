@@ -1,0 +1,36 @@
+name: Bug report
+description: Something in the NeuroPlato package or demo does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Please do not attach neural recordings or other data that you are not allowed to share.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you ran, what you expected and what you got.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction
+      description: Command or Python snippet, with the full error message.
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versions
+      description: Output of `neuroplato info`, or the package, Python, PyTorch and OS versions.
+    validations:
+      required: true
+  - type: dropdown
+    id: signal
+    attributes:
+      label: Signal type
+      multiple: true
+      options: [EEG, MEG, fMRI, MUA, LFP, Not specific]

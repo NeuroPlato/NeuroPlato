@@ -10,6 +10,23 @@ readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
+authors = [
+  { name = "Dongyang Li" },
+  { name = "Fan Ye" },
+  { name = "Liyuan Wang" },
+  { name = "Xiaoxuan Jia" },
+]
+keywords = ["neuroscience", "foundation model", "brain decoding", "brain encoding", "EEG", "MEG", "fMRI", "electrophysiology"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Scientific/Engineering :: Medical Science Apps.",
+]
 dependencies = [
   "torch>=2.2",
   "numpy>=1.24",
@@ -20,8 +37,14 @@ dependencies = [
 [project.optional-dependencies]
 demo = ["gradio>=6.0", "plotly>=5.20", "pillow>=10"]
 vision = ["transformers>=4.44", "pillow>=10"]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "ruff>=0.6", "pre-commit>=3"]
 all = ["neuroplato[demo,vision,dev]"]
+
+[project.urls]
+Homepage = "https://neuroplato.github.io"
+Repository = "https://github.com/NeuroPlato/NeuroPlato"
+Issues = "https://github.com/NeuroPlato/NeuroPlato/issues"
+Changelog = "https://github.com/NeuroPlato/NeuroPlato/blob/main/CHANGELOG.md"
 
 [project.scripts]
 neuroplato = "neuroplato.cli:main"
@@ -35,3 +58,12 @@ packages = ["src/neuroplato"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
+# Short lambdas and loop names such as `l` (layer) are deliberate in the model code.
+ignore = ["E731", "E741"]
