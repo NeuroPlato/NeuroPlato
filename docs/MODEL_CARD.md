@@ -113,4 +113,4 @@ With individuals held out, THINGS-EEG2 top-1 accuracy was 25.9%. The reference f
 
 <sup>&#42;</sup> Corresponding authors are **Liyuan Wang** and **Xiaoxuan Jia**.
 
-Please cite the paper: Li, D., Ye, F., Wang, L. & Jia, X. *A foundation model of visual brain activity across modalities and species*. arXiv preprint (2026).
+Please cite the paper: Li, D., Ye, F., Wang, L. & Jia, X. *A foundation model of visual brain activity across modalities and species*. arXiv:2612.24909 (2026). https://arxiv.org/abs/2612.24909

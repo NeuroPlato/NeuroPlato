@@ -21,7 +21,7 @@
   </sub></p>
 
   <p>
-    <a href="https://github.com/NeuroPlato/neuroplato.github.io/blob/main/paper/NeuroPlato_arXiv_v1.pdf"><img alt="Paper" src="https://img.shields.io/badge/Paper-PDF-b31b1b?style=for-the-badge"></a>&nbsp;<a href="https://neuroplato.github.io"><img alt="Project page" src="https://img.shields.io/badge/Project-Page-2a78d6?style=for-the-badge"></a>&nbsp;<img alt="Weights: coming soon" src="https://img.shields.io/badge/%F0%9F%A4%97_Weights-coming_soon-ffcc4d?style=for-the-badge">&nbsp;<img alt="Demo: coming soon" src="https://img.shields.io/badge/%F0%9F%A4%97_Demo-coming_soon-ffcc4d?style=for-the-badge">
+    <a href="https://arxiv.org/abs/2612.24909"><img alt="arXiv 2612.24909" src="https://img.shields.io/badge/arXiv-2612.24909-b31b1b?style=for-the-badge"></a>&nbsp;<a href="https://neuroplato.github.io"><img alt="Project page" src="https://img.shields.io/badge/Project-Page-2a78d6?style=for-the-badge"></a>&nbsp;<img alt="Weights: coming soon" src="https://img.shields.io/badge/%F0%9F%A4%97_Weights-coming_soon-ffcc4d?style=for-the-badge">&nbsp;<a href="https://huggingface.co/spaces/NeuroPlato/NeuroPlato"><img alt="Demo on Hugging Face" src="https://img.shields.io/badge/%F0%9F%A4%97_Demo-Live-ffcc4d?style=for-the-badge"></a>
   </p>
 
   <p>
@@ -41,7 +41,7 @@
 
 ## News
 
-- **2026-12** · 📄 Paper submitted to arXiv · 🧰 inference code, CLI and demo are here · 🤗 weights coming soon
+- **2026-12** · 📄 Paper on [arXiv](https://arxiv.org/abs/2612.24909) · 🎮 [live demo](https://huggingface.co/spaces/NeuroPlato/NeuroPlato) · 🧰 inference code and CLI here · 🤗 weights coming soon
 
 ## Highlights
 
@@ -103,7 +103,7 @@
 
 <sub>3M → 161M parameters · the compute frontier follows a power law on every benchmark</sub>
 
-👉 Full encoding and conversion results: [paper](https://github.com/NeuroPlato/neuroplato.github.io/blob/main/paper/NeuroPlato_arXiv_v1.pdf) · [project page](https://neuroplato.github.io)
+👉 Full encoding and conversion results: [paper](https://arxiv.org/abs/2612.24909) · [project page](https://neuroplato.github.io)
 
 ## Model zoo
 
@@ -162,6 +162,8 @@ model = torch.hub.load("NeuroPlato/NeuroPlato", "neuroplato", repo="path/to/bund
 
 ## Interactive demo
 
+🎮 **Try it in your browser: [huggingface.co/spaces/NeuroPlato/NeuroPlato](https://huggingface.co/spaces/NeuroPlato/NeuroPlato)** · or run it locally:
+
 ```bash
 neuroplato demo
 ```
@@ -186,7 +188,7 @@ neuroplato demo
 | Offline replay and local demo | ✅ Available |
 | Model weights | 🔜 With the public release ([model zoo](#model-zoo)) |
 | Mouse models (calcium imaging, Neuropixels) | 🔜 After the public release |
-| Hosted demo | 🔜 With the public release |
+| Hosted demo | ✅ [Hugging Face](https://huggingface.co/spaces/NeuroPlato/NeuroPlato) |
 | Training code | 🗓️ After paper acceptance |
 
 <sub>Image and video reconstruction and the mouse models are described in the paper and are not part of this package yet.</sub>
@@ -217,12 +219,13 @@ Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) and the [chang
 @article{neuroplato,
   title   = {A foundation model of visual brain activity across modalities and species},
   author  = {Li, Dongyang and Ye, Fan and Wang, Liyuan and Jia, Xiaoxuan},
-  journal = {arXiv preprint},
-  year    = {2026}
+  journal = {arXiv preprint arXiv:2612.24909},
+  year    = {2026},
+  url     = {https://arxiv.org/abs/2612.24909}
 }
 ```
 
-<sub>arXiv ID added on announcement · also via GitHub's **Cite this repository**</sub>
+<sub>Also via GitHub's **Cite this repository**</sub>
 
 ## License
 
