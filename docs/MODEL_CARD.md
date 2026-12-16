@@ -100,7 +100,7 @@ With individuals held out, THINGS-EEG2 top-1 accuracy was 25.9%. The reference f
 
 ## License and credit
 
-[Apache 2.0](https://github.com/NeuroPlato/NeuroPlato/blob/main/LICENSE) applies to the original inference code. Apache 2.0 is also the intended license for the team’s own weights, subject to review of the selected checkpoint and upstream terms. This preview grants no permission to redistribute checkpoints, data, figures or third-party components.
+[Apache 2.0](https://github.com/NeuroPlato/NeuroPlato/blob/main/LICENSE) applies to the original inference code. Weights are planned in two tracks. `neuroplato-base`, trained on all datasets listed below, will use CC BY-NC 4.0 because some of them restrict commercial use (for example Alljoined-1.6M, CC BY-NC-SA 4.0). `neuroplato-base-open`, trained only on datasets whose terms allow commercial use, will use Apache 2.0, subject to review of the selected checkpoint and upstream terms. This preview grants no permission to redistribute checkpoints, data, figures or third-party components.
 
 ### Authors and affiliations
 
