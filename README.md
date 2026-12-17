@@ -111,11 +111,10 @@ videos: Sensorium 2023 test clips · Bauer et al. 2025: our rerun of their seven
 | Model | Reads | Tasks | Size | Download |
 |:--|:--|:--|--:|:--|
 | 🧠 **NeuroPlato Base**<br><sub>arXiv v1 · all 12 datasets</sub> | **Human** EEG · MEG · fMRI<br>**Macaque** multi-unit · LFP | Decoding<br>Encoding<br>Conversion | 91.7M | [🤗 Weights](https://huggingface.co/NeuroPlato/neuroplato-base)<br>[📄 Model card](docs/MODEL_CARD.md) |
-| 🧠 **NeuroPlato v2 · spike**<br><sub>arXiv v2 · with mouse spikes (MTSD)</sub> | **Human** EEG · MEG · fMRI<br>**Macaque** multi-unit · LFP<br>**Mouse** Neuropixels spikes | Decoding<br>Encoding<br>Conversion<br>Cross-view fusion | 219.3M | [🤗 Weights](https://huggingface.co/NeuroPlato/neuroplato-v2-spike)<br>[📄 Model card](docs/MODEL_CARD_V2.md) |
-| 🧠 **NeuroPlato v2 · spike + calcium**<br><sub>arXiv v2 · adds mouse calcium imaging</sub> | as v2 · spike<br>+ **Mouse** calcium imaging | as v2 · spike | 249.8M | [🤗 Weights](https://huggingface.co/NeuroPlato/neuroplato-v2-spike-calcium)<br>[📄 Model card](docs/MODEL_CARD_V2.md) |
+| 🧠 **NeuroPlato-XM**<br><sub>cross-view fusion · adds mouse spikes and calcium imaging</sub> | **Human** EEG · MEG · fMRI<br>**Macaque** multi-unit · LFP<br>**Mouse** Neuropixels spikes · calcium imaging | Decoding<br>Encoding<br>Conversion<br>Cross-view fusion | 249.8M | [🤗 Weights](https://huggingface.co/NeuroPlato/neuroplato-xm)<br>[📄 Model card](docs/MODEL_CARD_XM.md) |
 | 🐭 **Mouse decoder**<br><sub>Sensorium 2022 · Fig. 5</sub> | **Mouse** V1 calcium imaging | Image identification<br><sub>92.2% top-1 of 100</sub> | 76.6M | [🤗 Weights](https://huggingface.co/NeuroPlato/neuroplato-mouse-sensorium2022)<br>[📄 Model card](docs/MODEL_CARD_MOUSE.md) |
 
-<sub>All weights are released under Apache 2.0. Size of the base model excludes the frozen image encoder and the per-subject fMRI projections; size of the mouse decoder counts every stored value, including its image tower. Load with `npl.NeuroPlato.from_pretrained()` or `MouseCalciumDecoder.from_pretrained()`.</sub>
+<sub>All weights are released under Apache 2.0. Size of the base model and of NeuroPlato-XM excludes the frozen image encoder, the per-subject fMRI projections and the per-neuron calcium tables; size of the mouse decoder counts every stored value, including its image tower. Load with `npl.NeuroPlato.from_pretrained()` or `MouseCalciumDecoder.from_pretrained()`.</sub>
 
 ## Quickstart
 

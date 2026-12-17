@@ -27,9 +27,9 @@ class NeuroPlato(nn.Module):
     Decoding compares brain embeddings with image embeddings, encoding predicts a recording from an image embedding,
     conversion predicts one recording from the brain embedding of another.
 
-    The v2 models (``config["architecture"] == "xm"``) add a cross-view fusion head (``neuroplato.fusion``): the
+    The XM models (``config["architecture"] == "xm"``) add a cross-view fusion head (``neuroplato.fusion``): the
     embedding of a recording is the latency read-out plus an attention probe over the final token grid, and several
-    recordings of the same images can be fused into one embedding (``embed_views``). The v2 calcium model also reads
+    recordings of the same images can be fused into one embedding (``embed_views``). NeuroPlato-XM also reads
     mouse calcium imaging (signal type ``calcium``).
     """
 
@@ -135,10 +135,10 @@ class NeuroPlato(nn.Module):
 
     @torch.no_grad()
     def embed_views(self, signals: list, sources: list[Source], valid: list | None = None, batch_size: int = 64, normalize: bool = False) -> torch.Tensor:
-        """v2: several recordings of the same images (one row per image or trial, in the same order in every recording)
+        """XM: several recordings of the same images (one row per image or trial, in the same order in every recording)
         -> one fused embedding per row: the mean of their latency read-outs plus the probe over all their tokens."""
         if self.fusion is None:
-            raise ValueError("this model has no cross-view fusion head (v2 models only)")
+            raise ValueError("this model has no cross-view fusion head (XM models only)")
         if not 1 <= len(signals) == len(sources) <= self.fusion.max_views:
             raise ValueError(f"give 1 to {self.fusion.max_views} recordings and one source for each")
         signals = [torch.as_tensor(s) for s in signals]

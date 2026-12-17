@@ -16,10 +16,10 @@ fMRI
     One response amplitude per voxel and no time axis. Voxels are assigned to the nearest of 256 patch centres in MNI
     space; every voxel contributes its amplitude times a kernel computed from its own description and its position
     relative to the centre. The 256 patch tokens then pass through the same Transformer blocks and are read by
-    P x R queries, which gives the same output format as a time series. The v2 models replace the nearest-centre
+    P x R queries, which gives the same output format as a time series. The XM models replace the nearest-centre
     assignment by a local cross-attention (``fmri_cross_attention``): every voxel is a key of its nearest centres.
 
-Calcium imaging (v2 models with ``calcium`` in the configuration): see ``neuroplato.calcium_entry``.
+Calcium imaging (XM models with ``calcium`` in the configuration): see ``neuroplato.calcium_entry``.
 """
 from __future__ import annotations
 
@@ -44,7 +44,7 @@ class Readout:
     tokens: torch.Tensor  # B x P x (R * d): read-out vectors per time patch (fMRI: per read-out group)
     latency: torch.Tensor | None  # P: centre of every patch in seconds after onset; None for fMRI
     patch_present: torch.Tensor | None  # B x P bool: patch holds data; None for fMRI
-    grid: torch.Tensor | None = None  # B x N x d: final tokens of the shared Transformer (read by the v2 fusion)
+    grid: torch.Tensor | None = None  # B x N x d: final tokens of the shared Transformer (read by the XM fusion)
     grid_keep: torch.Tensor | None = None  # B x N bool: tokens that hold data
 
 
@@ -53,7 +53,7 @@ class SensorEmbedding(nn.Module):
 
     Inputs (per sensor): ``xyz`` position (3), ``ori`` orientation (3), ``grid`` position inside its array (2),
     ``kind`` integer category (0 EEG, 1 MEG, 2 V1, 3 V4, 4 IT), and optionally ``erp`` (summary of its mean evoked
-    response, label-free), ``tune`` (summary of its tuning, EEG / MEG sensors) and, in the v2 models, ``fp`` (functional
+    response, label-free), ``tune`` (summary of its tuning, EEG / MEG sensors) and, in the XM models, ``fp`` (functional
     fingerprint of a single neuron or unit). The optional terms may be left out.
     """
 
@@ -98,7 +98,7 @@ class VoxelEmbedding(nn.Module):
 
 
 class VoxelCrossAttention(nn.Module):
-    """v2 fMRI entry: queries at the patch centres attend to the voxels around them (each voxel is a key of its
+    """XM fMRI entry: queries at the patch centres attend to the voxels around them (each voxel is a key of its
     ``neighbours`` nearest centres); the logit of a voxel falls with its squared distance from the centre."""
 
     def __init__(self, de: int, neighbours: int, heads: int, dk: int = 32):
@@ -180,7 +180,7 @@ class NeuralTokenizer(nn.Module):
         self.fmri_id = nn.Parameter(torch.zeros(d))
         xa = cfg.get("fmri_cross_attention")
         self.voxel_xatt = VoxelCrossAttention(de, xa["neighbours"], xa["heads"]) if xa else None
-        # calcium entry (v2)
+        # calcium entry (XM)
         self.calcium = None
         if "calcium" in cfg:
             self.calcium = CalciumEntry(cfg["calcium"], de, d, self.R * d, self.P * self.R)
@@ -206,7 +206,7 @@ class NeuralTokenizer(nn.Module):
             return self._forward_fmri(signal, valid, sensors)
         if signal_type == CALCIUM:
             if self.calcium is None:
-                raise ValueError("this model has no calcium entry (use a v2 model with calcium, e.g. NeuroPlato/neuroplato-v2-spike-calcium)")
+                raise ValueError("this model has no calcium entry (use NeuroPlato/neuroplato-xm)")
             return self._forward_calcium(signal, valid, sensors, unit_table)
         b, c, t = signal.shape
         n, P = self.patch_len[signal_type], self.P
@@ -262,7 +262,7 @@ class NeuralTokenizer(nn.Module):
         return Readout(r.reshape(b, self.P, self.R * self.d), None, None, grid, torch.ones(grid.shape[:2], dtype=torch.bool, device=grid.device))
 
     def _voxel_tokens_xatt(self, x: torch.Tensor, present: torch.Tensor, voxels: dict[str, torch.Tensor], xyz: torch.Tensor):
-        """Patch tokens of the v2 fMRI entry (B x M x dt) and the patches that hold voxels (B x M). Loops over the
+        """Patch tokens of the XM fMRI entry (B x M x dt) and the patches that hold voxels (B x M). Loops over the
         neighbours, so that the memory stays at B x V x dt."""
         xa = self.voxel_xatt
         b, k, h = len(x), xa.neighbours, xa.heads

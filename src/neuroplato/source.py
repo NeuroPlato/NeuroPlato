@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-SIGNAL_TYPES = ("eeg", "meg", "mua", "lfp", "fmri", "calcium")  # calcium: v2 models with the calcium entry
+SIGNAL_TYPES = ("eeg", "meg", "mua", "lfp", "fmri", "calcium")  # calcium: XM models with the calcium entry
 _SENSOR_FIELDS = {"xyz", "ori", "grid", "kind", "erp", "tune", "fp", "streams", "prf", "fc"}
 
 
@@ -17,17 +17,17 @@ class Source:
     """Description of one source.
 
     name          e.g. ``things-meg/sub-01``
-    signal_type   ``eeg`` | ``meg`` | ``mua`` | ``lfp`` | ``fmri`` | ``calcium`` (v2 models)
+    signal_type   ``eeg`` | ``meg`` | ``mua`` | ``lfp`` | ``fmri`` | ``calcium`` (NeuroPlato-XM)
     group         data-set group; selects the pooling queries of the image tower for galleries of this data set
     sensors       per-sensor tensors. Time series: ``xyz`` (C x 3), ``ori`` (C x 3), ``grid`` (C x 2), ``kind`` (C),
-                  optional ``erp`` (C x 12), ``tune`` (C x 340) and ``fp`` (C x 66, v2: functional fingerprint of a
+                  optional ``erp`` (C x 12), ``tune`` (C x 340) and ``fp`` (C x 66, XM: functional fingerprint of a
                   neuron or unit). Calcium: neurons with ``xyz`` in units of 300 um (x, y centred, depth below the
                   surface). fMRI: ``xyz`` (V x 3), ``streams`` (V x 8),
                   ``prf`` (V x 8), ``fc`` (V x 270).
     alignment     optional C x C whitening matrix applied to every trial before the tokenizer (Euclidean alignment,
                   estimated from unlabelled trials of the individual; used for MEG).
     subject_path  optional V x 1024 linear path of an fMRI participant that was part of training.
-    unit_table    optional per-neuron rows of a calcium recording that was part of training (v2, ``unit_tables/``).
+    unit_table    optional per-neuron rows of a calcium recording that was part of training (XM, ``unit_tables/``).
     """
 
     name: str

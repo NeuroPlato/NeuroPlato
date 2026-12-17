@@ -1,6 +1,6 @@
-"""Research checkpoint of a v2 (cross-view, "XM") run -> the files that ``NeuroPlato.from_pretrained`` reads.
+"""Research checkpoint of a cross-view ("XM") run -> the files that ``NeuroPlato.from_pretrained`` reads.
 
-This is the converter that produced ``NeuroPlato/neuroplato-v2-spike`` and ``NeuroPlato/neuroplato-v2-spike-calcium``. It needs
+This is the converter that produced ``NeuroPlato/neuroplato-xm`` (training run XM7LC_fxat_s0). It needs
 the ``model.pt`` of the research code base (not public) and is kept here to document how every released tensor relates to the
 trained model. CPU, light: tensors are renamed and written once.
 
@@ -255,7 +255,7 @@ plen = {m: ck["tok"][f"patch.{m}.weight"].shape[1] for m in SERIES}
 if CAL:
     plen["cal"] = 1
 xb = [k for k in ck["zb_direct"] if k.startswith("blocks.") and k.endswith(".qkv.weight")]
-model_name = {"XM7L_fxat_s0": "neuroplato-v2-spike", "XM7LC_fxat_s0": "neuroplato-v2-spike-calcium"}.get(
+model_name = {"XM7LC_fxat_s0": "neuroplato-xm"}.get(
     run, "neuroplato-" + run
 )
 tokcfg = dict(

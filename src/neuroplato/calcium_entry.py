@@ -1,4 +1,4 @@
-"""Calcium-imaging entry of the joint v2 model (configuration key ``tokenizer.calcium``; signal type ``calcium``).
+"""Calcium-imaging entry of NeuroPlato-XM (configuration key ``tokenizer.calcium``; signal type ``calcium``).
 
 A calcium recording enters as trials x neurons x 10 bins of 100 ms (one standardised response per neuron copied into the
 bins of its response window, or a response per bin). Neurons are not attended one by one: they are grouped by cortical

@@ -5,7 +5,7 @@ the same layout.
     model.safetensors
     sources/<data set>/<individual>.npz        source cards
     subject_paths/<data set>/<individual>.safetensors
-    unit_tables/<data set>/<individual>.safetensors   v2 calcium model: per-neuron rows of the training recordings
+    unit_tables/<data set>/<individual>.safetensors   NeuroPlato-XM: per-neuron rows of the training recordings
     examples/<data set>/<individual>.npz       example recordings (see docs/DATA.md for the licences)
     examples/index.json
 """

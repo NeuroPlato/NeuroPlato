@@ -1,4 +1,4 @@
-"""Cross-view fusion of the v2 models (configuration key ``fusion``).
+"""Cross-view fusion of the XM models (configuration key ``fusion``).
 
 A *view* is one recording of one source. Every view passes through the tokenizer and the shared Transformer as before;
 its final token grid (latent sources x time patches, fMRI patch tokens or calcium patch tokens) receives a code of its
@@ -7,7 +7,7 @@ signal type and of its slot, the tokens of all views are mixed by a few Transfor
 
     z = mean over views of the latency read-out (``LatencyReadout``)  +  probe(fused tokens)
 
-A single recording is the case of one view in slot 0, which is how every embedding of a v2 model is computed.
+A single recording is the case of one view in slot 0, which is how every embedding of an XM model is computed.
 """
 
 from __future__ import annotations
