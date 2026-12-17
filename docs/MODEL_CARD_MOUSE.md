@@ -23,130 +23,99 @@ license: apache-2.0
   </p>
 </div>
 
-This is the decoder behind the Sensorium 2022 result of the NeuroPlato paper (arXiv v1, Fig. 5). It reads mouse V1 calcium imaging and identifies which of 100 test images the mouse saw: **92.2% top-1** (mean of the four training mice, chance 1%).
+Which image is this mouse looking at? This model reads the activity of thousands of neurons in mouse primary visual cortex (two-photon calcium imaging) and picks the seen image out of 100 candidates. It is the NeuroPlato decoder behind the Sensorium 2022 result of Fig. 5 of the paper.
 
-| | |
-|:--|:--|
-| **Input** | Deconvolved two-photon responses of mouse V1 neurons, 50–550 ms after image onset |
-| **Output** | A 1,024-d embedding, compared with image embeddings by cosine similarity |
-| **Recordings** | The five Sensorium 2022 recordings with released test responses (four training mice, one held out) |
-| **Size** | 76.6M stored values, float32, 307 MB |
-| **Weights** | [NeuroPlato/neuroplato-mouse-sensorium2022](https://huggingface.co/NeuroPlato/neuroplato-mouse-sensorium2022) on Hugging Face |
-| **Code** | [`neuroplato.calcium`](../src/neuroplato/calcium.py) · [example script](../examples/05_mouse_sensorium2022.py) |
+<table>
+<tr>
+<td align="center" width="33%"><h2>92.2%</h2>top-1 among 100 test images<br><sub>chance 1%</sub></td>
+<td align="center" width="33%"><h2>99.0%</h2>top-5 among 100 test images<br><sub>chance 5%</sub></td>
+<td align="center" width="33%"><h2>65.0%</h2>from a single presentation<br><sub>chance 1%</sub></td>
+</tr>
+</table>
 
-This is a separate model from [`neuroplato-base`](MODEL_CARD.md), and its embeddings cannot be compared with those of the base model.
+## Results
 
-## 📊 Results
+Top-1 identification among the 100 images of the official Sensorium 2022 test set. Each test image is shown 9–10 times; the responses to its presentations are averaged ("averaged") or used one at a time ("single trial").
 
-Top-1 identification among the 100 test images of each recording. This is the official test tier, with responses averaged over the 9–10 repetitions of each image. Chance is 1%.
+### Against baselines (mean of the 4 mice)
 
-| Recording | Mouse | Paper | This release |
-|:--|:--|--:|--:|
-| 21067-10-18 | training | 87% | 87% |
-| 22846-10-16 | training | 91% | 91% |
-| 23343-5-17 | training | 95% | 95% |
-| 23656-14-22 | training | 96% | 96% |
-| **Mean of four** | | **92.25%** | **92.25%** |
-| 23964-4-22 | held out | 59% | 60% |
+**Decoders.** Each method maps the neural responses of a mouse into a space shared with images and picks the closest of the 100 test images.
 
-The release numbers come from running the example script on the official zip files, at the paper's precision: the vision encoder in float16, and the decoder and image tower under bfloat16 autocast. In full float32 a few close calls flip: mouse 22846 drops to 90%, so the mean is 92.0%. On identical inputs, the release code and the research code agree to a cosine similarity of 0.9999999.
+| Method | Top-1, averaged | Top-1, single trial |
+|:--|--:|--:|
+| **NeuroPlato (this model)** | **92.2%** | **65.0%** |
+| Ridge regression → NeuroPlato image features | 85.0% | 53.7% |
+| Contrastive MLP decoder → NeuroPlato image features | 79.4% | 43.9% |
+| Ridge regression → AlexNet conv3 | 69.8% | 49.0% |
+| Ridge regression → CORnet-S V1 | 56.8% | 38.6% |
+| Ridge regression → ResNet-50 layer 3 | 37.0% | 21.8% |
+| POYO+ architecture, trained from scratch | 19.1% | 30.3% |
+| Ridge regression → CLIP ViT-H/14 embedding | 7.3% | 5.9% |
+| Chance | 1.0% | 1.0% |
 
-The held-out mouse never took part in training. Its neuron weights come only from the description of each neuron, with no per-neuron correction. These descriptions use the tuning fingerprints, which are computed from that mouse's own training image–response pairs. This is a few-shot setting with no weight update.
+<sub>All rows use the same training images and responses and the same 100-image test. Ridge rows are fitted per mouse; the contrastive MLP and POYO+ rows share one network across the 4 mice (mean of 3 seeds). Pretrained POYO+ weights are not public, so its architecture is trained here on these recordings.</sub>
 
-## 🚀 Quickstart
+**Encoding models (a different setting).** A Sensorium-style encoding model is trained for each mouse to predict its neural responses from an image. Each test response is assigned to the candidate image whose predicted response correlates best with it. This reaches **99.0%** averaged and **82.3%** single trial on the same test, ahead of every decoder above. It needs a trained encoder for each mouse and can only rank a fixed set of candidate images; it gives no embedding of the brain activity.
 
-Download the [Sensorium 2022 data](https://gin.g-node.org/cajal/Sensorium2022) first. Then run:
+<sub>OmniMouse is not listed for Sensorium 2022 because its pretraining data include the Sensorium 2022 test responses. On a calcium dataset outside its pretraining data (MTSD, 100 images), a decoder on the frozen OmniMouse core reaches 32.4% top-1, against 42.6% for a NeuroPlato decoder trained on MTSD (not this checkpoint).</sub>
+
+### Per mouse
+
+| Mouse (recording) | NeuroPlato top-1 | top-5 | single trial | Ridge top-1 |
+|:--|--:|--:|--:|--:|
+| 21067-10-18 | **87%** | 99% | **57.9%** | 72% |
+| 22846-10-16 | 91% | 99% | **64.6%** | **92%** |
+| 23343-5-17 | **95%** | 99% | **60.9%** | 90% |
+| 23656-14-22 | **96%** | 99% | **76.7%** | 86% |
+| **Mean** | **92.2%** | **99.0%** | **65.0%** | 85.0% |
+
+<sub>Ridge: ridge regression → NeuroPlato image features, the strongest decoder baseline above. Three training runs with different seeds give 92.2%, 91.5% and 93.5%; this checkpoint is the first.</sub>
+
+**A new mouse.** The model also reads a fifth recording (mouse 23964) that it never saw in training, with no weight update: **59%** top-1 (single trial 28.6%). A ridge regression fitted on that mouse's own training data reaches 85%, so for a new animal, fitting a decoder on its own data is still the better choice.
+
+## Quickstart
 
 ```bash
-python -m pip install ".[vision]"   # from the root of this repository
-python examples/05_mouse_sensorium2022.py --data /path/to/Sensorium2022 --device cuda
+git clone https://github.com/NeuroPlato/NeuroPlato.git && cd NeuroPlato
+python -m pip install ".[vision]"
+python examples/05_mouse_sensorium2022.py --data /path/to/Sensorium2022
 ```
 
-The script reads the official zip files of the five recordings. It checks that their neuron order and standardisation statistics match the decoder, then scores the 100 test images of each recording.
-
-The same steps in Python:
+The script downloads these weights, reads the five official recordings (`static*-GrayImageNet-*.zip` from [Sensorium 2022](https://gin.g-node.org/cajal/Sensorium2022)) and prints the table above: 87 / 91 / 95 / 96, mean 92.25%. In Python:
 
 ```python
 import torch
 from neuroplato.calcium import MouseCalciumDecoder, identify
 
-model = MouseCalciumDecoder.from_pretrained(device="cuda")
-
-x = model.standardize("21067-10-18", responses, groups)  # responses: presentations × neurons; groups: the presentations of each image
-z = model.embed("21067-10-18", x)                         # images × 1024
-g = model.embed_image(grids)                              # neuroplato.vision.ImageFeatures of the same images
-
+model = MouseCalciumDecoder.from_pretrained(device="cuda")  # this repository
+x = model.standardize("21067-10-18", responses, groups)      # presentations x neurons -> images x neurons
+z = model.embed("21067-10-18", x)                            # brain -> images x 1024
+g = model.embed_image(grids)                                 # image -> images x 1024
 correct = identify(z, g) == torch.arange(len(g))
 ```
 
-The frozen vision encoder is downloaded on first use. It is OpenCLIP ViT-H/14, the image encoder of [IP-Adapter](https://huggingface.co/h94/IP-Adapter/tree/main/models/image_encoder), and is not included in the weights repository.
+## Files
 
-## 🏗️ Model
+| File | Size | Content |
+|:--|--:|:--|
+| `model.safetensors` | 307 MB | 76.6M values: decoder, one card per recording (neuron weights and normalization), image side |
+| `config.json` | 1 KB | Architecture and the five recordings |
 
-**How a response is read**
+The frozen image encoder (OpenCLIP ViT-H/14 of [IP-Adapter](https://huggingface.co/h94/IP-Adapter/tree/main/models/image_encoder)) is downloaded on first use.
 
-1. Responses are standardised per neuron with the statistics of the training presentations, averaged over the repetitions of each image, and clipped at ±8.
-2. The neurons are grouped into 128 spatial patches. A patch token is the sum, over the neurons in the patch, of response × neuron weight.
-3. Four Transformer blocks process the patch tokens. Forty queries read them out, and a rank-512 linear path is added.
-4. A latency-conditioned head outputs the embedding.
+<details>
+<summary><b>Scope and limits</b></summary>
 
-**Neuron weights ("mouse cards")**
+- Reads the five Sensorium 2022 recordings above, in their official neuron order. Other recordings would need their own neuron weights, which this release cannot compute.
+- Identifies images within a known set of candidates; it does not reconstruct images.
+- Fine-tuned from an earlier NeuroPlato base model on the training images of the four mice above. Its embeddings cannot be compared with those of [`neuroplato-base`](https://huggingface.co/NeuroPlato/neuroplato-base).
+- For research on mouse vision only; not validated for any clinical or individual use.
 
-- The model computes each neuron's weights from a description of that neuron: its cortical position and a tuning fingerprint.
-- In the four training mice, a learned per-neuron correction is added.
-- The weights are stored per recording, in the neuron order of the official release.
-- As a result, the decoder can read only the five recordings listed below.
+</details>
 
-**Training**
+## License and citation
 
-- The decoder starts from an earlier version of the base model.
-- All weights were fine-tuned on the Sensorium 2022 training images of the four training mice, in one run with seed 0.
-- The checkpoint at step 17,500 was chosen on the official validation images.
-
-**Embedding space**
-
-- The target is the 4 × 4 feature map of an earlier image tower.
-- It is projected onto its first 1,024 principal axes, which hold 97.1% of the variance.
-- The image tower and the projection ship with the decoder.
-
-## 📁 Files
-
-| File | Content |
-|:--|:--|
-| `config.json` | Architecture and the list of recordings |
-| `model.safetensors` | 76.6M values: shared decoder 15.4M · five mouse cards 30.5M · image tower 13.9M · principal axes 16.8M |
-
-## 🐭 Recordings
-
-These come from [Sensorium 2022](https://gin.g-node.org/cajal/Sensorium2022) (Willeke et al., 2022).
-
-| Recording | Mouse | Neurons |
-|:--|:--|--:|
-| 21067-10-18 | training | 8,372 |
-| 22846-10-16 | training | 7,344 |
-| 23343-5-17 | training | 7,334 |
-| 23656-14-22 | training | 8,107 |
-| 23964-4-22 | held out | 8,098 |
-
-- **Decoder training** used the training tier of the four training mice.
-- **Checkpoint selection** used the validation tier of the same mice.
-- **The test tier** was used only for the scores above.
-
-The data are not redistributed. Please obtain them from the original source under its terms.
-
-## ⚠️ Intended use and limitations
-
-This decoder is for research on visual responses in mouse V1. It is not validated for clinical use or for decisions about individuals.
-
-- **Recordings.** It reads only the five recordings above, in their official neuron order. A new recording would need its own mouse card, and this release cannot compute one.
-- **Task.** It identifies images within a known gallery of 100 grey natural images, with responses averaged over repetitions. Single presentations score lower.
-- **Scope.** This release does not include the reconstructions or the paper's other mouse results: MTSD Neuropixels, Allen, Du et al. 2025 and Sensorium 2023 video.
-
-## 📜 License
-
-The weights and the inference code are released under [Apache 2.0](../LICENSE).
-
-## 📖 Citation
+Weights and code: [Apache 2.0](../LICENSE). The Sensorium 2022 data are not redistributed; obtain them from the [original source](https://gin.g-node.org/cajal/Sensorium2022) under its terms.
 
 ```bibtex
 @article{neuroplato,
@@ -156,6 +125,11 @@ The weights and the inference code are released under [Apache 2.0](../LICENSE).
   year    = {2026},
   url     = {https://arxiv.org/abs/2612.24909}
 }
-```
 
-Please also cite the Sensorium 2022 dataset: Willeke, K. F. et al. *The Sensorium competition on predicting large-scale mouse primary visual cortex activity*. arXiv:2206.08666 (2022).
+@article{willeke2022sensorium,
+  title   = {The Sensorium competition on predicting large-scale mouse primary visual cortex activity},
+  author  = {Willeke, Konstantin F. and others},
+  journal = {arXiv preprint arXiv:2206.08666},
+  year    = {2022}
+}
+```
