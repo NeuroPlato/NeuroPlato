@@ -14,6 +14,11 @@ One trial is the response to one presentation of one image, cut from image onset
 | MUA | `mua` | 1 kHz | 0 to 200 ms | 200 | 10 × 20 ms | multi-unit activity envelope, baseline of the 100 ms before onset removed per trial |
 | LFP | `lfp` | 500 Hz | 0 to 298 ms | 150 | 10 × 30 ms | low-pass 150 Hz, line noise at 50, 100 and 150 Hz removed, baseline removed per trial |
 | fMRI | `fmri` | none | none | 1 | 256 cortical patches | one response amplitude per voxel and trial (single-trial estimates) |
+| Calcium (NeuroPlato-XM) | `calcium` | 10 Hz | 0 to 1 s | 10 | up to 128 cortical patches | per neuron one standardised response per presentation (counts: square root first), clipped to ±8, copied into every 100-ms bin whose centre lies in the response window; `valid` is `False` in the other bins |
+
+Calcium trials are read as a batch: whether the input is one value per neuron and where its response window lies are taken
+from all trials passed together, as in training. Pass the trials of one recording set-up, with the same response window, in
+one call.
 
 For shorter windows, pass a `valid` mask that is `False` where a sample, a sensor or a stretch of time is
 missing. Time patches without data are left out by the read-out. The scale of the input is handled inside the model
@@ -36,9 +41,15 @@ labels, from the individual's own recordings.
 | `sens_kind` | C | 0 EEG electrode, 1 MEG sensor, 2 / 3 / 4 electrode in V1 / V4 / IT |
 | `sens_erp` | C × 12 | label-free response profile: mean response per time patch over unlabelled trials (10 numbers) and two scale features |
 | `sens_tune` | C × 340 | tuning fingerprint of the sensor, available only for EEG and MEG individuals that were part of training |
+| `sens_fp` | C × 66 | NeuroPlato-XM: functional fingerprint of a neuron or unit (64 ridge weights on a fixed image basis, cross-validated fit, number of calibration images / 1000), from image-response pairs of the recording; distributed with the cards of the v2 models, not computable with this package yet |
 | `sens_streams`, `sens_prf` | V × 8 each | fMRI: visual stream and retinotopic region of the voxel (one-hot) |
 | `sens_fc` | V × 270 | fMRI: fingerprint of the voxel's response profile |
 | `alignment` | C × C | optional whitening matrix applied before the tokenizer (`neuroplato.euclidean_alignment`) |
+
+Calcium cards (NeuroPlato-XM) describe neurons: `sens_xyz` is the position in units of 300 µm (x and y centred on the field of view,
+the third coordinate the depth below the cortical surface, not centred), `sens_kind` is 2. The neurons are grouped into
+patches by position inside the model. A recording that was part of training also has a neuron table
+`unit_tables/<source>.safetensors` (per-neuron weight rows learnt in training), which `model.source()` loads with the card.
 
 The 21 source cards describe 17 people and two macaques. Each macaque has separate MUA and LFP cards. `model.sources()` lists the available identifiers. `model.source("things-meg/sub-01")` loads a card. Keep the exact channel or voxel ordering of that card.
 
