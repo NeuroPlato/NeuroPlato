@@ -108,12 +108,12 @@ videos: Sensorium 2023 test clips · Bauer et al. 2025: our rerun of their seven
 
 ## Model zoo
 
-| Checkpoint | Training data | Parameters | Weights license | Status |
-|:--|:--|--:|:--|:--|
-| [`neuroplato-base`](https://huggingface.co/NeuroPlato/neuroplato-base) | All 12 datasets of the paper (arXiv v1) | 91.7M | Apache 2.0 | ✅ Available |
-| [`neuroplato-mouse-sensorium2022`](https://huggingface.co/NeuroPlato/neuroplato-mouse-sensorium2022) | Sensorium 2022, four mice (fine-tuned decoder of Fig. 5) | 76.6M stored values | Apache 2.0 | ✅ Available |
+| Model | Reads | Tasks | Size | Download |
+|:--|:--|:--|--:|:--|
+| 🧠 **NeuroPlato Base**<br><sub>arXiv v1 · all 12 datasets</sub> | **Human** EEG · MEG · fMRI<br>**Macaque** multi-unit · LFP | Decoding<br>Encoding<br>Conversion | 91.7M | [🤗 Weights](https://huggingface.co/NeuroPlato/neuroplato-base)<br>[📄 Model card](docs/MODEL_CARD.md) |
+| 🐭 **Mouse decoder**<br><sub>Sensorium 2022 · Fig. 5</sub> | **Mouse** V1 calcium imaging | Image identification<br><sub>92.2% top-1 of 100</sub> | 76.6M | [🤗 Weights](https://huggingface.co/NeuroPlato/neuroplato-mouse-sensorium2022)<br>[📄 Model card](docs/MODEL_CARD_MOUSE.md) |
 
-<sub>Excludes the frozen image encoder and per-subject fMRI projections · details in the [model card](docs/MODEL_CARD.md)</sub>
+<sub>All weights are released under Apache 2.0. Size of the base model excludes the frozen image encoder and the per-subject fMRI projections; size of the mouse decoder counts every stored value, including its image tower. Load with `npl.NeuroPlato.from_pretrained()` or `MouseCalciumDecoder.from_pretrained()`.</sub>
 
 ## Quickstart
 
