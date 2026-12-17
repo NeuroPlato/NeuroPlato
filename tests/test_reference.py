@@ -2,8 +2,8 @@
 
 The weights repository holds, for individuals of each supported signal type, a few test presentations with the embeddings,
 image-tower outputs and generated responses that the research code produced for them (`reference/`). These tests
-need the weights: set NEUROPLATO_REPO=NeuroPlato/neuroplato-base (about 1 GB download) or a local copy; they are skipped
-otherwise.
+need the weights: set NEUROPLATO_REPO=NeuroPlato/neuroplato-base (about 1 GB download; the v2 repositories work the same
+way) or a local copy; they are skipped otherwise.
 """
 import json
 import os
@@ -32,7 +32,7 @@ def model():
 
 
 def names():
-    if not configured():
+    if not configured() or not hub.exists("reference/index.json"):
         return []
     index = hub.fetch("reference/index.json")
     cases = json.loads(index.read_text())["reference"]
@@ -49,7 +49,8 @@ def close(a, b):
 def test_weights_load(model):
     n = model.num_parameters()
     assert sum(n.values()) == model.config["parameters"]
-    assert len(model.sources()) >= 21
+    if hub.exists("sources/index.json", model._repo):  # v1: the 21 THINGS / TVSD individuals
+        assert len(model.sources()) >= (1 if model.config.get("architecture") == "xm" else 21)
 
 
 @pytest.mark.parametrize("name", names())
@@ -58,7 +59,10 @@ def test_against_research_code(model, name):
         ref = dict(archive)
     src = model.source(name)
     signal = torch.from_numpy(ref["signal"])
-    valid = torch.from_numpy(ref["valid"])[..., None].expand_as(signal) if "valid" in ref else None
+    valid = None
+    if "valid" in ref:  # per sensor (v1) or per sample (v2, e.g. the response window of calcium recordings)
+        valid = torch.from_numpy(ref["valid"])
+        valid = valid if valid.dim() == signal.dim() else valid[..., None].expand_as(signal)
 
     z = model.embed_brain(signal, src, valid=valid)
     assert close(z, ref["embedding"]) < TOLERANCE
@@ -67,6 +71,8 @@ def test_against_research_code(model, name):
     zi = model.embed_image(grids, src.group)
     assert close(zi, ref["image_embedding"]) < TOLERANCE
 
+    if "encoded" not in ref:
+        return
     samples = signal.shape[-1]
     assert close(model.encode(zi, src, samples=samples), ref["encoded"]) < 5 * TOLERANCE
     zn = torch.nn.functional.normalize(torch.from_numpy(ref["embedding"]), dim=-1)

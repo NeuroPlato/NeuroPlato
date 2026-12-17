@@ -9,6 +9,7 @@ from torch import nn
 from torch.nn import functional as F
 
 from . import hub
+from .fusion import Fusion
 from .heads import GenerationHead, ImageTower, LatencyReadout
 from .source import Source
 from .tokenizer import NeuralTokenizer, Readout
@@ -25,6 +26,11 @@ class NeuroPlato(nn.Module):
 
     Decoding compares brain embeddings with image embeddings, encoding predicts a recording from an image embedding,
     conversion predicts one recording from the brain embedding of another.
+
+    The v2 models (``config["architecture"] == "xm"``) add a cross-view fusion head (``neuroplato.fusion``): the
+    embedding of a recording is the latency read-out plus an attention probe over the final token grid, and several
+    recordings of the same images can be fused into one embedding (``embed_views``). The v2 calcium model also reads
+    mouse calcium imaging (signal type ``calcium``).
     """
 
     def __init__(self, config: dict):
@@ -38,6 +44,7 @@ class NeuroPlato(nn.Module):
         self.image_tower = ImageTower(it["layers"], E, it["groups"], it["heads"])
         g = config["generation_head"]
         self.generation_head = GenerationHead(E, t["sensor_dim"], g["dim"], g["rank"], g["depth"], t["patches"], g["samples"], t["sampling_rate"])
+        self.fusion = Fusion(t["dim"], E, config["fusion"]) if "fusion" in config else None
         self.register_buffer("logit_scale", torch.zeros(()))
         self._repo: str | None = None
         self._revision: str | None = None
@@ -62,7 +69,8 @@ class NeuroPlato(nn.Module):
     def num_parameters(self) -> dict[str, int]:
         n = lambda m: sum(p.numel() for p in m.parameters())
         return {"tokenizer + shared Transformer": n(self.tokenizer), "read-out": n(self.head), "image tower": n(self.image_tower),
-                "generation head": n(self.generation_head), "subject path (shared part)": n(self.subject_out)}
+                "generation head": n(self.generation_head), "subject path (shared part)": n(self.subject_out)} | (
+                    {"cross-view fusion": n(self.fusion)} if self.fusion is not None else {})
 
     def source(self, name: str) -> Source:
         """A source card of the repository, e.g. ``things-meg/sub-01`` (with the participant's path where one exists)."""
@@ -72,6 +80,11 @@ class NeuroPlato(nn.Module):
             from safetensors.torch import load_file
 
             src.subject_path = load_file(str(hub.fetch(sp, self._repo, self._revision)))["weight"]
+        ut = f"unit_tables/{name}.safetensors"
+        if src.signal_type == "calcium" and hub.exists(ut, self._repo, self._revision):
+            from safetensors.torch import load_file
+
+            src.unit_table = load_file(str(hub.fetch(ut, self._repo, self._revision)))
         return src.to(self.device)
 
     def sources(self) -> list[str]:
@@ -85,11 +98,13 @@ class NeuroPlato(nn.Module):
             raise ValueError(f"{source.name}: the card describes {source.n_sensors} sensors, the signal has {signal.shape[1]}")
         if source.signal_type == "fmri" and signal.shape[2] != 1:
             raise ValueError("fMRI input is one response amplitude per voxel: trials x voxels x 1")
+        if source.signal_type not in self.config["tokenizer"]["patch_len"] and source.signal_type != "fmri":
+            raise ValueError(f"{source.name}: this model does not read {source.signal_type!r} recordings")
 
     def _tokens(self, signal: torch.Tensor, valid: torch.Tensor, source: Source) -> Readout:
         if source.alignment is not None:
             signal = torch.einsum("cd,bdt->bct", source.alignment.to(signal.dtype), torch.where(valid, signal, 0.0))
-        r = self.tokenizer(signal, valid, source.signal_type, source.sensors)
+        r = self.tokenizer(signal, valid, source.signal_type, source.sensors, source.unit_table)
         if source.subject_path is not None:  # fMRI participants that were part of training: their own linear path
             x = torch.where(valid, signal, 0.0)[..., 0]
             x = x * (valid[..., 0].sum(1, keepdim=True).clamp_min(1) / x.square().sum(1, keepdim=True).clamp_min(1e-8)).sqrt()
@@ -110,7 +125,39 @@ class NeuroPlato(nn.Module):
         for i in range(0, len(signal), batch_size):
             x = signal[i : i + batch_size].to(self.device, torch.float32)
             v = torch.ones_like(x, dtype=torch.bool) if valid is None else torch.as_tensor(valid[i : i + batch_size]).to(self.device)
-            out.append(self.head(self._tokens(x, v, source)))
+            r = self._tokens(x, v, source)
+            z = self.head(r)
+            if self.fusion is not None:  # a single view in slot 0
+                z = z + self.fusion([(r.grid, r.grid_keep, self.fusion.view_type(source.signal_type, source.group))])
+            out.append(z)
+        z = torch.cat(out)
+        return F.normalize(z, dim=-1) if normalize else z
+
+    @torch.no_grad()
+    def embed_views(self, signals: list, sources: list[Source], valid: list | None = None, batch_size: int = 64, normalize: bool = False) -> torch.Tensor:
+        """v2: several recordings of the same images (one row per image or trial, in the same order in every recording)
+        -> one fused embedding per row: the mean of their latency read-outs plus the probe over all their tokens."""
+        if self.fusion is None:
+            raise ValueError("this model has no cross-view fusion head (v2 models only)")
+        if not 1 <= len(signals) == len(sources) <= self.fusion.max_views:
+            raise ValueError(f"give 1 to {self.fusion.max_views} recordings and one source for each")
+        signals = [torch.as_tensor(s) for s in signals]
+        n = len(signals[0])
+        if any(len(s) != n for s in signals):
+            raise ValueError("every recording needs the same number of rows (the same images in the same order)")
+        for s, src in zip(signals, sources):
+            self._check(s, src)
+        sources = [s.to(self.device) for s in sources]
+        out = []
+        for i in range(0, n, batch_size):
+            zs, views = [], []
+            for j, (s, src) in enumerate(zip(signals, sources)):
+                x = s[i : i + batch_size].to(self.device, torch.float32)
+                v = torch.ones_like(x, dtype=torch.bool) if valid is None or valid[j] is None else torch.as_tensor(valid[j][i : i + batch_size]).to(self.device)
+                r = self._tokens(x, v, src)
+                zs.append(self.head(r))
+                views.append((r.grid, r.grid_keep, self.fusion.view_type(src.signal_type, src.group)))
+            out.append(torch.stack(zs).mean(0) + self.fusion(views))
         z = torch.cat(out)
         return F.normalize(z, dim=-1) if normalize else z
 
@@ -130,7 +177,7 @@ class NeuroPlato(nn.Module):
     # ------------------------------------------------------------------ embedding -> recording
     def default_samples(self, signal_type: str) -> int:
         t = self.config["tokenizer"]
-        return 1 if signal_type == "fmri" else t["patch_len"][signal_type] * t["patches"]
+        return 1 if signal_type == "fmri" else t["patch_len"][signal_type] * t["patches"]  # calcium: 10 bins of 100 ms
 
     @torch.no_grad()
     def predict_response(self, z: torch.Tensor, target: Source, from_brain: bool, samples: int | None = None, batch_size: int = 32) -> torch.Tensor:
