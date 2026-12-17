@@ -8,8 +8,8 @@ from pathlib import Path
 import numpy as np
 import torch
 
-SIGNAL_TYPES = ("eeg", "meg", "mua", "lfp", "fmri")
-_SENSOR_FIELDS = {"xyz", "ori", "grid", "kind", "erp", "tune", "streams", "prf", "fc"}
+SIGNAL_TYPES = ("eeg", "meg", "mua", "lfp", "fmri", "calcium")  # calcium: XM models with the calcium entry
+_SENSOR_FIELDS = {"xyz", "ori", "grid", "kind", "erp", "tune", "fp", "streams", "prf", "fc"}
 
 
 @dataclass
@@ -17,14 +17,17 @@ class Source:
     """Description of one source.
 
     name          e.g. ``things-meg/sub-01``
-    signal_type   ``eeg`` | ``meg`` | ``mua`` | ``lfp`` | ``fmri``
+    signal_type   ``eeg`` | ``meg`` | ``mua`` | ``lfp`` | ``fmri`` | ``calcium`` (NeuroPlato-XM)
     group         data-set group; selects the pooling queries of the image tower for galleries of this data set
     sensors       per-sensor tensors. Time series: ``xyz`` (C x 3), ``ori`` (C x 3), ``grid`` (C x 2), ``kind`` (C),
-                  optional ``erp`` (C x 12) and ``tune`` (C x 340). fMRI: ``xyz`` (V x 3), ``streams`` (V x 8),
+                  optional ``erp`` (C x 12), ``tune`` (C x 340) and ``fp`` (C x 66, XM: functional fingerprint of a
+                  neuron or unit). Calcium: neurons with ``xyz`` in units of 300 um (x, y centred, depth below the
+                  surface). fMRI: ``xyz`` (V x 3), ``streams`` (V x 8),
                   ``prf`` (V x 8), ``fc`` (V x 270).
     alignment     optional C x C whitening matrix applied to every trial before the tokenizer (Euclidean alignment,
                   estimated from unlabelled trials of the individual; used for MEG).
     subject_path  optional V x 1024 linear path of an fMRI participant that was part of training.
+    unit_table    optional per-neuron rows of a calcium recording that was part of training (XM, ``unit_tables/``).
     """
 
     name: str
@@ -34,6 +37,7 @@ class Source:
     alignment: torch.Tensor | None = None
     subject_path: torch.Tensor | None = None
     info: dict = field(default_factory=dict)
+    unit_table: dict[str, torch.Tensor] | None = None
 
     @property
     def n_sensors(self) -> int:
@@ -41,13 +45,16 @@ class Source:
 
     def to(self, device) -> "Source":
         mv = lambda t: None if t is None else t.to(device)
-        return Source(self.name, self.signal_type, self.group, {k: v.to(device) for k, v in self.sensors.items()}, mv(self.alignment), mv(self.subject_path), dict(self.info))
+        table = None if self.unit_table is None else {k: v.to(device) for k, v in self.unit_table.items()}
+        return Source(self.name, self.signal_type, self.group, {k: v.to(device) for k, v in self.sensors.items()}, mv(self.alignment),
+                      mv(self.subject_path), dict(self.info), table)
 
     def __repr__(self) -> str:
-        extra = [k for k in ("erp", "tune", "fc") if k in self.sensors]
-        return (f"Source({self.name!r}, {self.signal_type}, {self.n_sensors} {'voxels' if self.signal_type == 'fmri' else 'sensors'}"
+        extra = [k for k in ("erp", "tune", "fp", "fc") if k in self.sensors]
+        unit = {"fmri": "voxels", "calcium": "neurons"}.get(self.signal_type, "sensors")
+        return (f"Source({self.name!r}, {self.signal_type}, {self.n_sensors} {unit}"
                 f"{', metadata: ' + '+'.join(extra) if extra else ''}{', alignment' if self.alignment is not None else ''}"
-                f"{', subject path' if self.subject_path is not None else ''})")
+                f"{', subject path' if self.subject_path is not None else ''}{', unit table' if self.unit_table is not None else ''})")
 
     # ------------------------------------------------------------------ files
     @classmethod
