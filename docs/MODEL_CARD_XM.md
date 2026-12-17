@@ -62,7 +62,7 @@ This repository holds the weights only. Source cards (`model.source(name)`), par
 
 ## Numerical check
 
-On test presentations of 30 recordings covering every signal type (EEG, MEG, fMRI, LFP, MUA, mouse spikes and calcium imaging), the released code reproduces the embeddings of the research implementation within 3.8 × 10⁻⁵ (relative 2.5 × 10⁻⁷; float32 on GPU, TF32 off), with identical image embeddings, encoding and conversion outputs, and the same top-1 retrieval for all 30 recordings.
+On test presentations of 30 recordings covering every signal type (EEG, MEG, fMRI, macaque multi-unit activity and LFP, mouse spikes and calcium imaging), the released code reproduces the embeddings of the research implementation within 3.8 × 10⁻⁵ (relative 2.5 × 10⁻⁷; float32 on GPU, TF32 off), with identical image embeddings, encoding and conversion outputs, and the same top-1 retrieval for all 30 recordings.
 
 ## Intended use and limits
 
