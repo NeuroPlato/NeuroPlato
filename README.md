@@ -21,7 +21,7 @@
   </p>
 
   <p>
-    <a href="https://arxiv.org/abs/2612.24909"><img alt="arXiv 2612.24909" src="https://img.shields.io/badge/arXiv-2612.24909-b31b1b?style=for-the-badge"></a>&nbsp;<a href="https://neuroplato.github.io"><img alt="Project page" src="https://img.shields.io/badge/Project-Page-2a78d6?style=for-the-badge"></a>&nbsp;<a href="https://huggingface.co/NeuroPlato/neuroplato-base"><img alt="Weights on Hugging Face" src="https://img.shields.io/badge/%F0%9F%A4%97_Weights-neuroplato--base-ffcc4d?style=for-the-badge"></a>&nbsp;<a href="https://huggingface.co/spaces/NeuroPlato/NeuroPlato"><img alt="Demo on Hugging Face" src="https://img.shields.io/badge/%F0%9F%A4%97_Demo-Live-ffcc4d?style=for-the-badge"></a>
+    <a href="https://arxiv.org/abs/2612.24909"><img alt="arXiv 2612.24909" src="https://img.shields.io/badge/arXiv-2612.24909-b31b1b?style=for-the-badge"></a>&nbsp;<a href="https://neuroplato.github.io"><img alt="Project page" src="https://img.shields.io/badge/Project-Page-2a78d6?style=for-the-badge"></a>&nbsp;<a href="https://huggingface.co/NeuroPlato"><img alt="All model weights on Hugging Face" src="https://img.shields.io/badge/%F0%9F%A4%97_Weights-All_models-ffcc4d?style=for-the-badge"></a>&nbsp;<a href="https://huggingface.co/spaces/NeuroPlato/NeuroPlato"><img alt="Demo on Hugging Face" src="https://img.shields.io/badge/%F0%9F%A4%97_Demo-Live-ffcc4d?style=for-the-badge"></a>
   </p>
 
   <p>
@@ -35,7 +35,7 @@
   </p>
 </div>
 
-<a href="assets/neuroplato_still.png"><img src="assets/neuroplato.webp" width="100%" alt="EEG source estimates accompany the retrieval of a crab from 200 images. An image and a human MEG recording independently predict macaque activity. The MEG source estimates step through time."></a>
+<a href="assets/neuroplato_still.png"><img src="assets/neuroplato.webp" width="100%" alt="EEG source estimates at 100 to 120 ms, strongest in occipital visual cortex, accompany the retrieval of bok choy from 200 images as presentations are averaged. An image and a human MEG recording, whose source estimate at 40 to 60 ms is strongest in visual cortex, independently predict macaque activity."></a>
 
 <h3 align="center">One model · 7 brain signals · 3 species · 3 tasks</h3>
 
@@ -172,11 +172,11 @@ model = torch.hub.load("NeuroPlato/NeuroPlato", "neuroplato", repo="path/to/bund
 neuroplato demo
 ```
 
-<sub>Local Gradio app · EEG/MEG shown as [dSPM source estimates](docs/DATA.md#eeg-and-meg-source-estimates) on a template cortex</sub>
+<sub>Browser demo · EEG and MEG as [dSPM source estimates](docs/DATA.md#eeg-and-meg-source-estimates) on a template cortex · `neuroplato demo` runs the same three tasks locally</sub>
 
-| Decode · EEG to image | Convert · human MEG to macaque MUA |
-|:--:|:--:|
-| [![Decode tab with a ranked image gallery and an EEG source estimate on both hemispheres](assets/demo_decode.jpg)](assets/demo_decode.jpg) | [![Convert tab comparing predicted and measured macaque activity](assets/demo_convert.jpg)](assets/demo_convert.jpg) |
+| Decode · Brain → Image | Encode · Image → Brain | Convert · Brain → Brain |
+|:--:|:--:|:--:|
+| [![Decode tab: EEG ranks the seen gorilla first of 200 images; the EEG source estimate at 90 ms is strongest in early visual cortex](assets/demo_decode.jpg)](https://huggingface.co/spaces/NeuroPlato/NeuroPlato) | [![Encode tab: predicted and measured EEG source estimates for an image of meatloaf at 100 to 120 ms, both strongest in occipital visual cortex](assets/demo_encode.jpg)](https://huggingface.co/spaces/NeuroPlato/NeuroPlato) | [![Convert tab: macaque multi-unit activity predicted from human MEG next to the measured activity, 60 to 70 ms after image onset](assets/demo_convert.jpg)](https://huggingface.co/spaces/NeuroPlato/NeuroPlato) |
 
 ## Architecture
 

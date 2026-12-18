@@ -99,7 +99,7 @@ Black through red and yellow to white shows increasing positive activity. Nonpos
 
 Sensor and source correlations retain image contrasts so a shared evoked response cannot inflate agreement. The model and sensor scores are unchanged. Source r uses unquantized signed contrasts at the original 3,155 lateral samples within a bin or pooled over all 50 bins. Only the display fields are quantized to 8 bits.
 
-- **README animation** holds the EEG view at 140–160 ms as repetitions increase. The MEG view uses 2× display brightness and advances every two 10 ms macaque frames. Each scale shows its current upper limit.
+- **README animation** holds the EEG view at 100–120 ms as repetitions increase and the MEG view at 40–60 ms with 2× display brightness. Both views start the colour scale at half of the current upper limit, so only the strongest sources are coloured; each scale shows its lower and upper bound.
 
 Outlines use HCP-MMP1.0 (Glasser et al., 2016), grouped as V1–V3, V4, V3A/B, LO1–3, MT/MST, FFC and IPS1. The template and outlines retain their source terms.
 
