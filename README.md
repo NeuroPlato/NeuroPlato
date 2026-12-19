@@ -89,7 +89,7 @@
 
 <p align="center"><img src="assets/fig/mouse_video.webp" width="72%" alt="Six one-second video clips seen by a mouse, the videos NeuroPlato reconstructs from calcium imaging, and the reconstructions of Bauer et al. 2025, played in sync"></p>
 
-<p><sub>Calcium imaging of one mouse · images: Du et al. 2025 (CC BY 4.0) · encoder inversion: Cobos et al. 2022, uniform grey where it does not reconstruct<br>
+<p><sub>Calcium imaging of one mouse · six of its 500 test images · images: Du et al. 2025 (CC BY 4.0) · encoder inversion: Cobos et al. 2022, uniform grey where it does not reconstruct<br>
 videos: Sensorium 2023 test clips · Bauer et al. 2025: our rerun of their seven-model ensemble · white outline: the region they reconstruct (14.2% of the frame)</sub></p>
 
 ### Image → brain
