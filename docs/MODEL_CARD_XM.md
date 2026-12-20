@@ -1,5 +1,7 @@
 ---
-license: apache-2.0
+license: other
+license_name: mitnc-1.0
+license_link: LICENSE
 tags:
   - neuroscience
   - eeg
@@ -74,4 +76,4 @@ The intended use, the limits on new individuals, response scale and distribution
 
 ## License and credit
 
-The inference code is released under the [MIT + NO CLAUDE License (MITNC-1.0)](https://github.com/NeuroPlato/NeuroPlato/blob/main/LICENSE); these weights are released under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). The training datasets keep their own terms; see the [base model card](https://github.com/NeuroPlato/NeuroPlato/blob/main/docs/MODEL_CARD.md) and the paper for the list. Please cite [arXiv:2612.24909](https://arxiv.org/abs/2612.24909).
+The inference code is released under the [MIT + NO CLAUDE License (MITNC-1.0)](https://github.com/NeuroPlato/NeuroPlato/blob/main/LICENSE); these weights are released under the [MIT + NO CLAUDE License (MITNC-1.0)](https://huggingface.co/NeuroPlato/neuroplato-xm/blob/main/LICENSE). The training datasets keep their own terms; see the [base model card](https://github.com/NeuroPlato/NeuroPlato/blob/main/docs/MODEL_CARD.md) and the paper for the list. Please cite [arXiv:2612.24909](https://arxiv.org/abs/2612.24909).

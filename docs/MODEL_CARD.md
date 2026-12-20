@@ -100,7 +100,7 @@ With individuals held out, THINGS-EEG2 top-1 accuracy was 25.9%. The reference f
 
 ## License and credit
 
-The original inference code is released under the [MIT + NO CLAUDE License (MITNC-1.0)](https://github.com/NeuroPlato/NeuroPlato/blob/main/LICENSE). The weights of `neuroplato-base`, trained on all datasets listed above, are released under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). The recording extracts in the weights repository keep the terms of their datasets (THINGS-EEG2 and TVSD: CC BY 4.0; THINGS-data: CC0 1.0), and the training datasets keep their own terms, listed above.
+The original inference code is released under the [MIT + NO CLAUDE License (MITNC-1.0)](https://github.com/NeuroPlato/NeuroPlato/blob/main/LICENSE). The weights of `neuroplato-base`, trained on all datasets listed above, are released under the [MIT + NO CLAUDE License (MITNC-1.0)](https://huggingface.co/NeuroPlato/neuroplato-base/blob/main/LICENSE). The recording extracts in the weights repository keep the terms of their datasets (THINGS-EEG2 and TVSD: CC BY 4.0; THINGS-data: CC0 1.0), and the training datasets keep their own terms, listed above.
 
 ### Authors and affiliations
 

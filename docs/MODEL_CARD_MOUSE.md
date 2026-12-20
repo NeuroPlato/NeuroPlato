@@ -4,7 +4,9 @@ tags:
   - calcium-imaging
   - mouse
   - brain-decoding
-license: apache-2.0
+license: other
+license_name: mitnc-1.0
+license_link: LICENSE
 ---
 
 <div align="center">
@@ -19,7 +21,7 @@ license: apache-2.0
     <a href="https://arxiv.org/abs/2612.24909"><img alt="arXiv 2612.24909" src="https://img.shields.io/badge/arXiv-2612.24909-b31b1b?style=for-the-badge"></a>
     <a href="https://neuroplato.github.io"><img alt="Project page" src="https://img.shields.io/badge/Project-Page-2a78d6?style=for-the-badge"></a>
     <a href="https://huggingface.co/NeuroPlato/neuroplato-mouse-sensorium2022"><img alt="Weights on Hugging Face" src="https://img.shields.io/badge/%F0%9F%A4%97_Weights-mouse--sensorium2022-ffcc4d?style=for-the-badge"></a>
-    <a href="https://www.apache.org/licenses/LICENSE-2.0"><img alt="License Apache 2.0" src="https://img.shields.io/badge/License-Apache_2.0-3da639?style=for-the-badge"></a>
+    <a href="https://huggingface.co/NeuroPlato/neuroplato-mouse-sensorium2022/blob/main/LICENSE"><img alt="License MITNC-1.0" src="https://img.shields.io/badge/License-MITNC--1.0-c0392b?style=for-the-badge"></a>
   </p>
 </div>
 
@@ -115,7 +117,7 @@ The frozen image encoder (OpenCLIP ViT-H/14 of [IP-Adapter](https://huggingface.
 
 ## License and citation
 
-Code: [MIT + NO CLAUDE (MITNC-1.0)](../LICENSE). Weights: [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). The Sensorium 2022 data are not redistributed; obtain them from the [original source](https://gin.g-node.org/cajal/Sensorium2022) under its terms.
+Code: [MIT + NO CLAUDE (MITNC-1.0)](../LICENSE). Weights: [MIT + NO CLAUDE License (MITNC-1.0)](https://huggingface.co/NeuroPlato/neuroplato-mouse-sensorium2022/blob/main/LICENSE). The Sensorium 2022 data are not redistributed; obtain them from the [original source](https://gin.g-node.org/cajal/Sensorium2022) under its terms.
 
 ```bibtex
 @article{neuroplato,

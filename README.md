@@ -114,7 +114,7 @@ videos: Sensorium 2023 test clips · Bauer et al. 2025: our rerun of their seven
 | 🧠 **NeuroPlato-XM**<br><sub>cross-view fusion · adds mouse spikes and calcium imaging</sub> | **Human** EEG · MEG · fMRI<br>**Macaque** multi-unit · LFP<br>**Mouse** Neuropixels spikes · calcium imaging | Decoding<br>Encoding<br>Conversion<br>Cross-view fusion | 249.8M | [🤗 Weights](https://huggingface.co/NeuroPlato/neuroplato-xm)<br>[📄 Model card](docs/MODEL_CARD_XM.md) |
 | 🐭 **Mouse decoder**<br><sub>Sensorium 2022 · Fig. 5</sub> | **Mouse** V1 calcium imaging | Image identification<br><sub>92.2% top-1 of 100</sub> | 76.6M | [🤗 Weights](https://huggingface.co/NeuroPlato/neuroplato-mouse-sensorium2022)<br>[📄 Model card](docs/MODEL_CARD_MOUSE.md) |
 
-<sub>All weights are released under Apache 2.0. Size of the base model and of NeuroPlato-XM excludes the frozen image encoder, the per-subject fMRI projections and the per-neuron calcium tables; size of the mouse decoder counts every stored value, including its image tower. Load with `npl.NeuroPlato.from_pretrained()` or `MouseCalciumDecoder.from_pretrained()`.</sub>
+<sub>All weights are released under the MIT + NO CLAUDE License (MITNC-1.0). Size of the base model and of NeuroPlato-XM excludes the frozen image encoder, the per-subject fMRI projections and the per-neuron calcium tables; size of the mouse decoder counts every stored value, including its image tower. Load with `npl.NeuroPlato.from_pretrained()` or `MouseCalciumDecoder.from_pretrained()`.</sub>
 
 ## Quickstart
 
@@ -235,7 +235,7 @@ Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) and the [chang
 ## License
 
 - **Code** · [MIT + NO CLAUDE (MITNC-1.0)](LICENSE)
-- **Weights** · [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0), as released on Hugging Face
+- **Weights** · [MIT + NO CLAUDE (MITNC-1.0)](LICENSE), same as the code
 - **Data and pictures** · their [own terms](docs/DATA.md#sources-and-terms)
 
 ## Acknowledgements
