@@ -115,7 +115,7 @@ The frozen image encoder (OpenCLIP ViT-H/14 of [IP-Adapter](https://huggingface.
 
 ## License and citation
 
-Weights and code: [Apache 2.0](../LICENSE). The Sensorium 2022 data are not redistributed; obtain them from the [original source](https://gin.g-node.org/cajal/Sensorium2022) under its terms.
+Code: [MIT + NO CLAUDE (MITNC-1.0)](../LICENSE). Weights: [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). The Sensorium 2022 data are not redistributed; obtain them from the [original source](https://gin.g-node.org/cajal/Sensorium2022) under its terms.
 
 ```bibtex
 @article{neuroplato,

@@ -7,7 +7,7 @@ name = "neuroplato"
 version = "0.2.0"
 description = "NeuroPlato: a multimodal foundation model of visual brain responses (inference code)"
 readme = "README.md"
-license = "Apache-2.0"
+license = "LicenseRef-MITNC-1.0"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
 authors = [

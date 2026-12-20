@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use NeuroPlato, please cite the paper below."
 title: "NeuroPlato"
 type: software
-license: Apache-2.0
+license-url: "https://github.com/NeuroPlato/NeuroPlato/blob/main/LICENSE"
 repository-code: "https://github.com/NeuroPlato/NeuroPlato"
 url: "https://neuroplato.github.io"
 authors:

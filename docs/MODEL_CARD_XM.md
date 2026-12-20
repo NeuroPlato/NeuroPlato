@@ -74,4 +74,4 @@ The intended use, the limits on new individuals, response scale and distribution
 
 ## License and credit
 
-[Apache 2.0](https://github.com/NeuroPlato/NeuroPlato/blob/main/LICENSE) applies to the inference code and to these weights. The training datasets keep their own terms; see the [base model card](https://github.com/NeuroPlato/NeuroPlato/blob/main/docs/MODEL_CARD.md) and the paper for the list. Please cite [arXiv:2612.24909](https://arxiv.org/abs/2612.24909).
+The inference code is released under the [MIT + NO CLAUDE License (MITNC-1.0)](https://github.com/NeuroPlato/NeuroPlato/blob/main/LICENSE); these weights are released under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). The training datasets keep their own terms; see the [base model card](https://github.com/NeuroPlato/NeuroPlato/blob/main/docs/MODEL_CARD.md) and the paper for the list. Please cite [arXiv:2612.24909](https://arxiv.org/abs/2612.24909).

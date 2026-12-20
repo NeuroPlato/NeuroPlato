@@ -27,4 +27,4 @@ Unit tests run without model weights. The reference tests run only when a valida
 - Never commit weights, recordings, source cards, cached features or experimental stimulus images. `.gitignore` excludes the usual formats.
 - When quoting results from the paper, keep their conditions (dataset, single trial or repetition-averaged, number of candidates).
 
-By contributing, you agree that your contributions are licensed under the [Apache License 2.0](LICENSE).
+By contributing, you agree that your contributions are licensed under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE).

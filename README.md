@@ -234,8 +234,8 @@ Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) and the [chang
 
 ## License
 
-- **Code** · [Apache 2.0](LICENSE)
-- **Weights** · [Apache 2.0](LICENSE), same as the code
+- **Code** · [MIT + NO CLAUDE (MITNC-1.0)](LICENSE)
+- **Weights** · [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0), as released on Hugging Face
 - **Data and pictures** · their [own terms](docs/DATA.md#sources-and-terms)
 
 ## Acknowledgements
