@@ -1,6 +1,6 @@
 # Data
 
-The code repository contains a scored replay, concept illustrations and a template for rendering cortical source estimates. Neural recordings, source cards, model weights, precomputed features and test fixtures are in the [weights repository](https://huggingface.co/NeuroPlato/neuroplato-base) on Hugging Face, which the tables describe.
+The code repository contains a scored replay, concept illustrations and a template for rendering cortical source estimates. Neural recordings, source cards, model weights, precomputed features and test fixtures are in the [weights repository](https://huggingface.co/NeuroPlato/neuroplato-base/tree/v1) on Hugging Face, which the tables describe.
 
 ## 1. What the model reads
 
@@ -14,8 +14,7 @@ One trial is the response to one presentation of one image, cut from image onset
 | MUA | `mua` | 1 kHz | 0 to 200 ms | 200 | 10 × 20 ms | multi-unit activity envelope, baseline of the 100 ms before onset removed per trial |
 | LFP | `lfp` | 500 Hz | 0 to 298 ms | 150 | 10 × 30 ms | low-pass 150 Hz, line noise at 50, 100 and 150 Hz removed, baseline removed per trial |
 | fMRI | `fmri` | none | none | 1 | 256 cortical patches | one response amplitude per voxel and trial (single-trial estimates) |
-| Spikes (mouse Neuropixels) | `spikes` | 100 Hz | 0 to 200 ms | 20 | 10 × 20 ms | per sorted unit the square root of the spike count in 10-ms bins, standardised with the mean and s.d. of the unit's training presentations, clipped to ±8 |
-| Calcium | `calcium` | 10 Hz | 0 to 1 s | 10 | up to 128 cortical patches | per neuron one standardised response per presentation (counts: square root first), clipped to ±8, copied into every 100-ms bin whose centre lies in the response window; `valid` is `False` in the other bins |
+| Calcium (NeuroPlato-XM) | `calcium` | 10 Hz | 0 to 1 s | 10 | up to 128 cortical patches | per neuron one standardised response per presentation (counts: square root first), clipped to ±8, copied into every 100-ms bin whose centre lies in the response window; `valid` is `False` in the other bins |
 
 Calcium trials are read as a batch: whether the input is one value per neuron and where its response window lies are taken
 from all trials passed together, as in training. Pass the trials of one recording set-up, with the same response window, in
@@ -39,18 +38,15 @@ labels, from the individual's own recordings.
 | `sens_xyz` | C × 3 | sensor position: head coordinates for EEG and MEG, array position for electrodes, MNI coordinates for voxels (all scaled to about ±1) |
 | `sens_ori` | C × 3 | sensor orientation for MEG, zeros otherwise |
 | `sens_grid` | C × 2 | position of an electrode on its array (MUA, LFP) |
-| `sens_kind` | C | 0 EEG electrode, 1 MEG sensor, 2 / 3 / 4 electrode in V1 / V4 / IT; for spikes the area class of the unit: 0 VISp, 1 other visual cortex, 2 LGN, 3 LP, 4 other |
+| `sens_kind` | C | 0 EEG electrode, 1 MEG sensor, 2 / 3 / 4 electrode in V1 / V4 / IT |
 | `sens_erp` | C × 12 | label-free response profile: mean response per time patch over unlabelled trials (10 numbers) and two scale features |
 | `sens_tune` | C × 340 | tuning fingerprint of the sensor, available only for EEG and MEG individuals that were part of training |
-| `sens_fp` | C × 66 | mouse recordings: functional fingerprint of a neuron or unit (64 ridge weights on a fixed image basis, cross-validated fit, number of images used for the fit / 1000), from image-response pairs of the recording; not computable with this package yet |
+| `sens_fp` | C × 66 | NeuroPlato-XM: functional fingerprint of a neuron or unit (64 ridge weights on a fixed image basis, cross-validated fit, number of calibration images / 1000), from image-response pairs of the recording; distributed with the cards of the v2 models, not computable with this package yet |
 | `sens_streams`, `sens_prf` | V × 8 each | fMRI: visual stream and retinotopic region of the voxel (one-hot) |
 | `sens_fc` | V × 270 | fMRI: fingerprint of the voxel's response profile |
 | `alignment` | C × C | optional whitening matrix applied before the tokenizer (`neuroplato.euclidean_alignment`) |
 
-Spike cards describe sorted units: `sens_xyz` is (probe, 0, depth along the probe), with the depth standardised within the recording,
-`sens_kind` the area class. `NeuroPlato/neuroplato-xm` reads mouse spikes as `mua` instead (1 kHz, 200 samples, each 10-ms bin repeated).
-
-Calcium cards describe neurons: `sens_xyz` is the position in units of 300 µm (x and y centred on the field of view,
+Calcium cards (NeuroPlato-XM) describe neurons: `sens_xyz` is the position in units of 300 µm (x and y centred on the field of view,
 the third coordinate the depth below the cortical surface, not centred), `sens_kind` is 2. The neurons are grouped into
 patches by position inside the model. A recording that was part of training also has a neuron table
 `unit_tables/<source>.safetensors` (per-neuron weight rows learnt in training), which `model.source()` loads with the card.
@@ -85,28 +81,31 @@ The full THINGS-MEG gallery shares 100 test images with THINGS-fMRI and TVSD. TH
 
 [The replay](../demo/replay.html) uses `demo/results.js`. For each of the 24 EEG queries, the saved record gives a concept label and 80 successive pooling results. Each result contains the one-based rank of the target and the five nearest concept labels with their cosine similarities rounded to three decimals. Ties in displayed scores can follow rounding. Ranking used the full scores.
 
-The results were calculated from THINGS-EEG2 sub-01 with size L. Each presentation was embedded and normalized before averaging. The line chart counts correct first choices across the queries. The offline files contain no trial arrays, source cards, model parameters, neural embeddings or image feature grids.
+The results were calculated from THINGS-EEG2 sub-01. Each presentation was embedded and normalized before averaging. The line chart counts correct first choices across the queries. The offline files contain no trial arrays, source cards, model parameters, neural embeddings or image feature grids.
 
 ## EEG and MEG source estimates
 
-The local demo uses a fixed [MNE-Python](https://mne.tools/) minimum-norm inverse on FreeSurfer fsaverage (ico-5), without noise normalization. The template contains responses to unit channel impulses along the outward cortical normal at 5,124 locations (the ico-4 subset of the original source space) and a checksum for each channel layout. It contains no example recordings. WebGL2 interpolates the field onto 20,484 half-inflated vertices. Drag or use arrow keys to rotate, scroll or pinch to zoom, and select a vertex to read the displayed values. The left hemisphere appears above the right. Sources below 20% of the limit and the unlabelled medial wall are grey. Without WebGL2 the viewer uses the original fixed lateral projection.
+The local demo uses a fixed [MNE-Python](https://mne.tools/) dSPM inverse on FreeSurfer fsaverage (ico-5). The template contains vector responses to unit channel impulses at 5,124 locations (the ico-4 subset of the original source space) and a checksum for each channel layout. It contains no example recordings. WebGL2 interpolates the field onto 20,484 half-inflated vertices. Drag or use arrow keys to rotate, scroll or pinch to zoom, and select a vertex to read the displayed values. The left hemisphere appears above the right. Grey marks the unlabelled medial wall. Without WebGL2 the viewer uses the original fixed lateral projection.
 
-Values are first returned to sensor units: the EEG operator undoes the session whitening and interpolates very noisy electrodes, and the MEG operator applies the channel scale of the recording. The inverse uses identity noise covariance, loose orientation 0.2, depth weighting 0.8 and λ² = 1/9. EEG uses an average reference and a 63-channel standard montage. Both MEG examples share a 271-channel helmet model. Template geometry, signal preprocessing and approximate head position limit spatial resolution. These maps cannot identify the individual sources responsible for a model decision.
+The inverse uses identity noise covariance in normalized sensor units, loose orientation 0.2, depth weighting 0.8 and λ² = 1/9. EEG uses an average reference and a 63-channel standard montage. Both MEG examples share a 271-channel helmet model. Template geometry, signal preprocessing and approximate head position limit spatial resolution. These maps cannot identify the individual sources responsible for a model decision.
 
-The first 20 ms bin is centred at 10 ms. Early bins are already post-stimulus, so the viewer applies no temporal baseline correction.
+The first 20 ms bin is centred at 10 ms. Early bins are already post-stimulus, so the viewer applies no temporal baseline correction. There are three ways to inspect the response.
 
-The map shows the image contrast in arbitrary units. The viewer subtracts each channel’s mean over images for the current bin, projects the rest and takes the signed amplitude along the cortical normal. Predictions and measurements use separate means. Partial Decode averages use the 24 queries at the same repetition count. Full averages and Encode use all 200 images. Convert uses the shared images.
-Red marks positive and blue negative amplitudes. At 1× brightness the symmetric limit is the 99th percentile of the absolute amplitude over labelled cortical locations and time for the selected example, pooled across paired maps. **Difference** shows measurement minus prediction on the same kind of scale, using the 99th percentile of the absolute difference. Brightness divides these limits by the chosen factor. The local Gradio viewer recomputes limits for the selected repetition count. The precomputed Lab holds them fixed across both conversion conditions using the larger limit.
+- **Full response** shows the vector magnitude of the projected response, retaining activity shared across images. Measurements average presentations before projection.
+- **Image contrast** subtracts each channel’s across-image mean for the current bin before projection, then subtracts each source’s mean magnitude after projection. Predictions and measurements use separate means. Partial Decode averages use the 24 queries at the same repetition count. Full averages and Encode use all 200 images. Convert uses the shared images.
+- **Evoked mean** in Decode averages the 200 measured responses over images before projection, independent of retrieval settings.
 
-Sensor and source correlations use image contrasts so a shared evoked response cannot inflate agreement. The model and sensor scores are unchanged. Source r uses unquantized signed contrasts at the labelled lateral samples within a bin or pooled over all 50 bins. Only the display fields are quantized to 8 bits.
+Black through red and yellow to white shows increasing positive activity. Nonpositive contrasts appear black. At 1× brightness the upper limit is the 99.99th percentile over labelled cortical locations and time for the selected example, pooled across paired maps. The evoked mean uses its global maximum. **Difference** shows measurement minus prediction on a symmetric blue–white–red scale centred on zero, using the 99.99th percentile of the absolute difference. Brightness divides these limits by the chosen factor. The local Gradio viewer recomputes limits for the selected repetition count. The precomputed Lab holds them fixed across both conversion conditions using the larger limit.
 
-- **README animation** shows measured responses to one image per recording type, each in the shadow of the turning solid.
+Sensor and source correlations retain image contrasts so a shared evoked response cannot inflate agreement. The model and sensor scores are unchanged. Source r uses unquantized signed contrasts at the original 3,155 lateral samples within a bin or pooled over all 50 bins. Only the display fields are quantized to 8 bits.
+
+- **README animation** holds the EEG view at 100–120 ms as repetitions increase and the MEG view at 40–60 ms with 2× display brightness. Both views start the colour scale at half of the current upper limit, so only the strongest sources are coloured; each scale shows its lower and upper bound.
 
 Outlines use HCP-MMP1.0 (Glasser et al., 2016), grouped as V1–V3, V4, V3A/B, LO1–3, MT/MST, FFC and IPS1. The template and outlines retain their source terms.
 
 ## Sources and terms
 
-The models are trained on 16 datasets, counting THINGS-MEG and THINGS-fMRI separately (v1: 12). Only the first three rows below contribute example recordings to the weights repository. Researchers should obtain full datasets from the original providers. Each source governs its own files.
+The base study covers 12 datasets, counting THINGS-MEG and THINGS-fMRI separately. Only the first three rows below contribute example recordings to the weights repository. Researchers should obtain full datasets from the original providers. Each source governs its own files.
 
 | Dataset | Recording | Source terms and access |
 |:--|:--|:--|
@@ -120,10 +119,7 @@ The models are trained on 16 datasets, counting THINGS-MEG and THINGS-fMRI separ
 | [CNeuroMod-THINGS](https://docs.cneuromod.ca/contents/license.html) | fMRI | CC0 for openly released participants. Access to sub-04 requires a separate agreement. |
 | [LAION-fMRI](https://laion-fmri.hebartlab.com/faq.html) | fMRI | CC0 for fMRI and derivatives. Stimuli are subject to a separate data use agreement and are excluded. |
 | [BOLD5000](https://bold5000-dataset.github.io/website/terms.html) | fMRI | CC0 for fMRI. Images and original annotations have separate terms. |
-| [Natural Object Dataset](https://openneuro.org/datasets/ds004496) | fMRI, MEG ([ds005810](https://openneuro.org/datasets/ds005810)) and EEG ([ds005811](https://openneuro.org/datasets/ds005811)) | Access and terms on the OpenNeuro pages. |
-| [Du et al., 2025](https://doi.org/10.25378/janelia.28797638.v2) | Mouse two-photon calcium imaging | Access and terms on the Janelia Figshare page. Not redistributed. |
-| Mouse THINGS Spiking Dataset (MTSD) | Mouse Neuropixels spikes | Recorded for this study. Contact the corresponding authors. |
-| [Sensorium 2022](https://gin.g-node.org/cajal/Sensorium2022) | Mouse two-photon calcium imaging | Used in joint pretraining and by the mouse calcium decoder and its example; not redistributed. Obtain the data from the original source under its terms. [Willeke et al., 2022](https://arxiv.org/abs/2206.08666) |
+| [Sensorium 2022](https://gin.g-node.org/cajal/Sensorium2022) | Mouse two-photon calcium imaging | Used by the mouse calcium decoder and its example; not redistributed. Obtain the data from the original source under its terms. [Willeke et al., 2022](https://arxiv.org/abs/2206.08666) |
 | [Caption Scene Dataset](https://github.com/lishurui0612/caption_scene_dataset) | fMRI | Access the data through the linked Science Data Bank record. The companion repository uses CC BY-NC-ND 4.0. Confirm the terms of the data files separately. |
 
 ### Illustrations and attribution

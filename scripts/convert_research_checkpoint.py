@@ -1,23 +1,19 @@
-"""Research checkpoint of a cross-view run -> the files that ``NeuroPlato.from_pretrained`` reads.
+"""Research checkpoint of a cross-view ("XM") run -> the files that ``NeuroPlato.from_pretrained`` reads.
 
-This is the converter behind the cross-view weights on Hugging Face. It needs the ``model.pt`` of the research code base (not
-public) and is kept here to document how every released tensor relates to the trained model. CPU, light: tensors are
-renamed and written once.
+This is the converter that produced ``NeuroPlato/neuroplato-xm`` (training run XM7LC_fxat_s0). It needs
+the ``model.pt`` of the research code base (not public) and is kept here to document how every released tensor relates to the
+trained model. CPU, light: tensors are renamed and written once.
 
     OUT/config.json, OUT/model.safetensors   the parts used at inference, renamed to this package
     OUT/subject_paths_all/<key>.safetensors  per-participant linear paths of the fMRI participants that were part of training
-    OUT/CONVERT.json                         parameter counts, what was left out and why
-    OUT/KEYS.json                            every tensor of the checkpoint: its released name, or the reason it is left out
+    OUT/CONVERT.json                         what was kept, what was dropped and why
 
-Left out: the unused backbone path, training-only parts (masked cross-view prediction, temperature offsets), the per-type
+Dropped: the unused backbone path, training-only parts (masked cross-view prediction, temperature offsets), the per-type
 copies of the sensor attention that the fMRI and calcium entries do not use, and the hashed per-neuron tables of the calcium
 entry (262,144 rows each). Those tables belong to individual training recordings; their rows are distributed per source
 (``unit_tables/<source>.safetensors``), looked up with the research code's own hash of every neuron.
 
-The spike output of the generation head is trained after joint pretraining with everything else frozen. ``--spike-output``
-names the checkpoint of that run; its generation head must equal the one of the main checkpoint in every other tensor.
-
-    python scripts/convert_research_checkpoint.py path/to/model.pt OUT [--name RUN] [--model-name NAME] [--spike-output model.pt]
+    python scripts/convert_research_checkpoint.py path/to/model.pt OUT [--name RUN]
 """
 
 import argparse
@@ -32,17 +28,14 @@ ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
 ap.add_argument("checkpoint")
 ap.add_argument("out")
 ap.add_argument("--name", default=None, help="training run name (default: the checkpoint folder)")
-ap.add_argument("--model-name", default=None, help="name written to config.json")
-ap.add_argument("--spike-output", default=None, help="checkpoint of the run that trained the spike output")
 opt = ap.parse_args()
 run, out = opt.name or Path(opt.checkpoint).parent.name, Path(opt.out)
 out.mkdir(parents=True, exist_ok=True)
 ck = torch.load(opt.checkpoint, map_location="cpu", mmap=True, weights_only=False)
 a = ck["args"]
-SPK = "spk" if "patch.spk.weight" in ck["tok"] else None
-SERIES = ["eeg", "meg", "mua", "lfp"] + ([SPK] if SPK else [])
+SERIES = ["eeg", "meg", "mua", "lfp"]
 CAL = "cal" if any(k.startswith("u_patch.cal.") for k in ck["tok"]) else None
-REN = {"cal": "calcium", "spk": "spikes"}  # research signal-type names -> package names
+REN = {"cal": "calcium"}  # research signal-type names -> package names
 rn = lambda m: REN.get(m, m)
 assert (
     a["no_backbone"]
@@ -87,20 +80,10 @@ assert (
     and a.get("unroll", 1) == 1
 )
 new, dropped = {}, collections.Counter()
-KEYS = {}  # checkpoint tensor -> released name or reason for leaving it out
-cur = None  # name of the checkpoint tensor being read
-
-
-def drop(reason, v, key=None):
-    key = key or cur
-    assert key not in KEYS, key
-    KEYS[key] = dict(left_out=reason, shape=list(v.shape))
-    dropped[reason] += v.numel()
 
 
 def put(k, v):
-    assert k not in new and cur not in KEYS, (k, cur)
-    KEYS[cur] = dict(released=k, shape=list(v.shape))
+    assert k not in new, k
     new[k] = v.detach().clone().float().contiguous() if v.is_floating_point() else v.detach().clone().contiguous()
 
 
@@ -117,13 +100,12 @@ UPATCH = {
 ULIN = {"h": "unit_weight", "o": "out"}
 types_ffn = set()
 for k, v in ck["tok"].items():
-    cur = "tok." + k
     p = k.split(".")
     if p[0] == "patch":
         if p[1] == CAL:
-            drop("patch.cal (the calcium entry is the patch front: no per-sample patch embedding)", v)
+            dropped["patch.cal (the calcium entry is the patch front: no per-sample patch embedding)"] += v.numel()
         else:
-            put("tokenizer.patch_embed." + ".".join([rn(p[1])] + p[2:]), v)
+            put("tokenizer.patch_embed." + ".".join(p[1:]), v)
     elif p[0] == "temporal":
         put("tokenizer.temporal_mlp." + ".".join(p[1:]), v)
     elif p[0] == "tcode_dt":
@@ -136,18 +118,18 @@ for k, v in ck["tok"].items():
         put("tokenizer." + k, v)
     elif p[0] == "sp_att":
         if p[1] in SERIES:
-            put(f"tokenizer.sensor_attention.{rn(p[1])}.attention.{AT[p[2]]}.{p[3]}", v)
+            put(f"tokenizer.sensor_attention.{p[1]}.attention.{AT[p[2]]}.{p[3]}", v)
         else:
-            drop("sp_att." + p[1] + " (fMRI: patch entry; calcium: patch front)", v)
+            dropped["sp_att." + p[1] + " (fMRI: patch entry; calcium: patch front)"] += v.numel()
     elif p[0] in ("sp_q", "sp_common", "sp_srcid"):
         if p[1] in SERIES:
             put(
-                f"tokenizer.sensor_attention.{rn(p[1])}."
+                f"tokenizer.sensor_attention.{p[1]}."
                 + {"sp_q": "queries", "sp_common": "mean_gain", "sp_srcid": "source_id"}[p[0]],
                 v,
             )
         else:
-            drop(p[0] + "." + p[1], v)
+            dropped[p[0] + "." + p[1]] += v.numel()
     elif p[0] == "rd_att":
         put(f"tokenizer.readout.{rn(p[1])}.attention.{AT[p[2]]}.{p[3]}", v)
     elif p[0] == "rd_q":
@@ -203,13 +185,17 @@ for k, v in ck["tok"].items():
     elif p[0] == "u_patch":
         assert p[1] == CAL, k
         if p[2] in ("t", "seen1", "seen2"):
-            drop("u_patch.cal." + p[2] + " (hashed per-neuron table: exported per training recording, unit_tables/)", v)
+            dropped[
+                "u_patch.cal." + p[2] + " (hashed per-neuron table: exported per training recording, unit_tables/)"
+            ] += v.numel()
         else:
             put(f"tokenizer.calcium.patch.{UPATCH[p[2]]}" + ("." + ".".join(p[3:]) if len(p) > 3 else ""), v)
     elif p[0] == "u_lin":
         assert p[1] == CAL, k
         if p[2] in ("t", "seen1", "seen2"):
-            drop("u_lin.cal." + p[2] + " (hashed per-neuron table: exported per training recording, unit_tables/)", v)
+            dropped[
+                "u_lin.cal." + p[2] + " (hashed per-neuron table: exported per training recording, unit_tables/)"
+            ] += v.numel()
         else:
             put(f"tokenizer.calcium.lin.{ULIN[p[2]]}." + ".".join(p[3:]), v)
     elif p[0] in (
@@ -227,71 +213,51 @@ for k, v in ck["tok"].items():
         "out_norm",
         "f_patch",
     ):
-        # shared copies replaced by the per-type ones, position tables replaced by the time code, tokens for the backbone path
-        drop(p[0] + " (not in the forward path of this configuration)", v)
+        dropped[p[0]] += (
+            v.numel()
+        )  # shared copies replaced by the per-type ones, position tables replaced by the time code, tokens for the unused backbone
     else:
         raise KeyError(k)
-assert types_ffn == set(["meg", "mua", "lfp", "fmri"] + [m for m in (CAL, SPK) if m]), types_ffn
+assert types_ffn == set(["meg", "mua", "lfp", "fmri"] + ([CAL] if CAL else [])), types_ffn
 # read-out head + cross-view fusion (zxm.XHead, saved as zb_direct)
 for k, v in ck["zb_direct"].items():
-    cur = "zb_direct." + k
     p = k.split(".")
     if p[0] == "lat":
         put("head." + ".".join(p[1:]), v)
     elif p[0] in ("type_emb", "slot_emb", "blocks", "norm", "probe"):
         put("fusion." + k, v)
     elif p[0] in ("pos", "mask_tok", "mpred"):
-        drop("zb_direct." + p[0] + " (masked cross-view prediction: training objective only)", v)
+        dropped["zb_direct." + p[0] + " (masked cross-view prediction: training objective only)"] += v.numel()
     else:
         raise KeyError(k)
-cur = "fsub_out.weight"
-assert list(ck["fsub_out"]) == ["weight"]
 put("subject_out.weight", ck["fsub_out"]["weight"])
 for k, v in ck["zt"].items():
-    cur = "zt." + k
     put("image_tower." + k, v)
-gen, gen_new = dict(ck["gen"]), {}
-if opt.spike_output:  # the same head plus the output layer and the type row of the spikes (last row of the type table)
-    assert SPK, "the main checkpoint has no spike entry"
-    g2 = torch.load(opt.spike_output, map_location="cpu", mmap=True, weights_only=False)["gen"]
-    n0 = len(gen["sig_type.weight"])
-    assert set(g2) - set(gen) == {"out.spk.weight", "out.spk.bias"} and len(g2["sig_type.weight"]) == n0 + 1
-    for k, v in gen.items():
-        assert torch.equal(v, g2[k][:n0] if k == "sig_type.weight" else g2[k]), k
-    gen_new = {k: list(g2[k].shape) for k in ("out.spk.weight", "out.spk.bias")} | {"sig_type.weight[-1]": [1, g2["sig_type.weight"].shape[1]]}
-    gen = {k: g2[k] for k in g2}
-for k, v in gen.items():
-    cur = "gen." + k
+for k, v in ck["gen"].items():
     p = k.split(".")
     put("generation_head." + (".".join([p[0], rn(p[1])] + p[2:]) if p[0] == "out" else k), v)
-cur = "scale"
 put("logit_scale", ck["scale"].float())
-for part, why in (("model", "model (backbone not in the forward path: --no-backbone)"), ("zb_head", "zb_head (backbone path)")):
-    for k, v in ck[part].items():
-        drop(why, v, f"{part}.{k}")
+dropped["model (backbone not in the forward path: --no-backbone)"] = sum(v.numel() for v in ck["model"].values())
+dropped["zb_head (backbone path)"] = sum(v.numel() for v in ck["zb_head"].values())
 if "mscale" in ck:
-    drop("mscale (per-group offsets of the training temperature)", ck["mscale"], "mscale")
-for k, v in ck["fsub"].items():
-    KEYS["fsub." + k] = dict(released=f"subject_paths_all/{k.rsplit('.', 1)[0]}.safetensors", shape=list(v.shape))
-# every tensor of the checkpoint is accounted for
-ALL = {f"{part}.{k}" if k else part for part, x in ck.items() if part != "args" for k, v in (x.items() if isinstance(x, dict) else [("", x)]) if torch.is_tensor(v)}
-missing = sorted(ALL - set(KEYS))
-assert not missing, f"tensors of the checkpoint that are neither released nor listed as left out: {missing}"
+    dropped["mscale (per-group offsets of the training temperature)"] = ck["mscale"].numel()
 groups = sorted({k.split(".pool_q.")[1] for k in ck["zt"] if ".pool_q." in k})
 layers = [int(x) for x in a["zlayers"].split(",")]
 de, dt, d = a["tok_de"], ck["tok"]["patch.eeg.weight"].shape[0], a["tok_dim"]
 gen_types = ["eeg", "meg", "mua", "lfp", "fmri"] + (
     [CAL] if CAL else []
-) + (["spk"] if opt.spike_output else [])  # order of the type table
-assert gen["sig_type.weight"].shape[0] == len(gen_types)
-samples = dict(eeg=25, meg=20, mua=20, lfp=15, fmri=1, cal=1, spk=2)
-score = dict(eeg=5, meg=4, mua=10, lfp=5, fmri=1, cal=1, spk=1)
-rate = dict(eeg=250.0, meg=200.0, mua=1000.0, lfp=500.0, spk=100.0, cal=10.0)
+)  # ztok.GEN_N order (cal appended by mouse5_cal)
+assert ck["gen"]["sig_type.weight"].shape[0] == len(gen_types)
+samples = dict(eeg=25, meg=20, mua=20, lfp=15, fmri=1, cal=1)
+score = dict(eeg=5, meg=4, mua=10, lfp=5, fmri=1, cal=1)
+rate = dict(eeg=250.0, meg=200.0, mua=1000.0, lfp=500.0, cal=10.0)
 plen = {m: ck["tok"][f"patch.{m}.weight"].shape[1] for m in SERIES}
 if CAL:
     plen["cal"] = 1
 xb = [k for k in ck["zb_direct"] if k.startswith("blocks.") and k.endswith(".qkv.weight")]
-model_name = opt.model_name or {"XM7LC_fxat_s0": "neuroplato-xm"}.get(run, "neuroplato-" + run)
+model_name = {"XM7LC_fxat_s0": "neuroplato-xm"}.get(
+    run, "neuroplato-" + run
+)
 tokcfg = dict(
     patches=10,
     sources=a["sources"],
@@ -353,13 +319,12 @@ cfg = dict(
         score_bin={rn(m): score[m] for m in gen_types},
     ),
     training_run=dict(
-        name=run, seed=a["seed"], steps=a["steps"], ddp_ranks={"XM7L_fxat_s0": 2, "XM7LC_fxat_s0": 4, "XM7LCS_s0": 4, "XM7LCS_M_s0": 2, "XM7LCS_S_s0": 2}.get(run)
-    )
-    | ({"spike_output": Path(opt.spike_output).parent.name} if opt.spike_output else {}),
+        name=run, seed=a["seed"], steps=a["steps"], ddp_ranks={"XM7L_fxat_s0": 2, "XM7LC_fxat_s0": 4}.get(run)
+    ),
 )
 assert len(xb) == a["xm_layers"]
 for m in gen_types:
-    assert gen[f"out.{m}.weight"].shape[0] == a["gen_rank"] * samples[m], m
+    assert ck["gen"][f"out.{m}.weight"].shape[0] == a["gen_rank"] * samples[m], m
 n = lambda pre: sum(v.numel() for k, v in new.items() if k.startswith(pre))
 BUF = lambda k: (
     k.endswith(".B") or k in ("tokenizer.patch_centres", "tokenizer.patch_radius", "logit_scale")
@@ -378,23 +343,8 @@ rep = dict(
     },
     total=cfg["parameters"],
     subject_paths={k.rsplit(".", 1)[0]: v.numel() for k, v in ck["fsub"].items()},
-    left_out=dict(dropped),
-    encoder_parameters=sum(v.numel() for k, v in new.items() if k.startswith("tokenizer.") and not BUF(k)),
-    spike_output=gen_new,
-    checkpoint_tensors=len(ALL),
+    dropped=dict(dropped),
     original_tok=sum(v.numel() for v in ck["tok"].values()),
 )
 (out / "CONVERT.json").write_text(json.dumps(rep, indent=1) + "\n")
 print(json.dumps(rep, indent=1))
-(out / "KEYS.json").write_text(json.dumps(KEYS, indent=0) + "\n")
-# read back: every released tensor equals its checkpoint tensor
-from safetensors import safe_open  # noqa: E402
-
-with safe_open(str(out / "model.safetensors"), "pt") as f:
-    assert set(f.keys()) == set(new)
-    for k, r in KEYS.items():
-        if "released" in r and r["released"] in new:
-            part, _, name = k.partition(".")
-            src = gen[name] if part == "gen" else ck[part][name] if name else ck[part]
-            assert torch.equal(f.get_tensor(r["released"]), src.float() if src.is_floating_point() else src), k
-print("read back:", len(new), "tensors equal the checkpoint;", len(ALL), "checkpoint tensors accounted for")

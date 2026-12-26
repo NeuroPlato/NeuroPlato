@@ -21,9 +21,8 @@
 .np-time button:hover {background:#e5f1fc;}
 .np-time button:focus-visible, .np-time input:focus-visible {outline:2px solid #165a99; outline-offset:2px;}
 .np-key {margin:11px 0 8px; justify-content:center; flex-wrap:wrap;}
-.np-key i {height:15px; width:23%; border:1px solid #c1c3c8; border-radius:2px;
-  background:linear-gradient(90deg,#053061,#2166ac 10%,#4393c3 20%,#92c5de 30%,#d1e5f0 40%,#b3b8bd 40%,#b3b8bd 60%,#fddbc7 60%,#f4a582 70%,#d6604d 80%,#b2182b 90%,#67001f);
-  font:600 11px/13px Arial; text-align:center; color:#172e45;}
+.np-key i {height:10px; width:23%; border:1px solid #c1c3c8; border-radius:2px;
+  background:linear-gradient(90deg,#000,#f00 36.5%,#ff0 74.6%,#fff);}
 .np-key select {
   padding: 3px 5px; border: 1px solid #ccd4dc; cursor: pointer; border-radius: 4px; font: inherit;
   color: #165a99; background: white;
@@ -40,6 +39,7 @@
 .np-toolbar .np-modes:empty{display:none}
 .np-pick,.np-score{font-size:13px;text-align:center;color:#244763;white-space:pre-wrap;margin:6px auto 10px}
 .np-views canvas:focus-visible{outline:2px solid #1567ab;outline-offset:2px}
+.np-source .np-key i.np-diverge{background:linear-gradient(90deg,#134db8,white,#c91321);font:600 11px/13px Arial;text-align:center;color:#172e45;height:15px}
 .np-source .np-wipe{width:90%;margin:12px 5% 0;accent-color:#1668b6}
 .np-source .np-detail{margin-bottom:3px}
 @container (max-width:380px){.np-angles button,.np-modes button{padding:5px 4px;font-size:11px}}

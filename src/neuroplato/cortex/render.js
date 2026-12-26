@@ -14,23 +14,23 @@ async function createRenderer(atlas) {
   const pixels = unpack(atlas.pix, Uint32Array);
   const ids = unpack(atlas.idx, Uint16Array);
   const weights = unpack(atlas.wt, Uint8Array);
+  const hot = Array.from({length:256}, (_, i) => {
+    const x = i / 255;
+    return [x/.365, (x-.365)/.381, (x-.746)/.254].map(t => Math.round(255*Math.min(1,Math.max(0,t))));
+  });
   const canvas = document.createElement('canvas');
   canvas.width = cw;
   canvas.height = ch;
   const plane = canvas.getContext('2d');
   const field = plane.createImageData(cw, ch);
-  // Blue is negative, red positive. Below 20% of the limit the cortex stays grey.
-  const stops = [[5,48,97],[33,102,172],[67,147,195],[146,197,222],[209,229,240],[247,247,247],[253,219,199],[244,165,130],[214,96,77],[178,24,43],[103,0,31]];
-  const colors = Array.from({length:511}, (_, i) => {
-    const x = (i-255)/255, u = 5+5*x, k = Math.min(9, Math.floor(u));
-    return Math.abs(x) < .2 ? [179,184,189] : stops[k].map((v, c) => Math.round(v+(stops[k+1][c]-v)*(u-k)));
-  });
-  return function draw(target, values, scale) {
+  const signed = Array.from({length:511}, (_, i) => (i < 255 ? [19,77,184] : [201,19,33])
+    .map(v => 255 + Math.round((v-255)*Math.abs(i-255)/255)));
+  return function draw(target, values, scale, difference=false) {
     if(target.width!==w){target.width=w;target.height=h}
     for (let q = 0, j = 0; q < pixels.length; q++, j += 3) {
       const value = values[ids[j]] * weights[j] + values[ids[j+1]] * weights[j+1]
                   + values[ids[j+2]] * weights[j+2];
-      const rgb = colors[Math.max(0, Math.min(510, 255+Math.round(value*scale)))];
+      const rgb = difference ? signed[Math.max(0, Math.min(510, 255+Math.round(value*scale)))] : hot[Math.min(255, Math.max(0, Math.round(value * scale)))];
       const at = 4 * pixels[q];
       field.data[at] = rgb[0];
       field.data[at+1] = rgb[1];

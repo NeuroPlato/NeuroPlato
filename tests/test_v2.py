@@ -1,17 +1,14 @@
-"""Cross-view architecture (fusion, fMRI cross-attention entry, spike and calcium entries) on a tiny random model: no weights."""
-
-import json
+"""v2 architecture (cross-view fusion, fMRI cross-attention entry, calcium entry) on a tiny random model: no weights needed."""
 
 import pytest
 import torch
-from safetensors.torch import save_file
 
 from neuroplato import NeuroPlato, Source
 
 TYPES = ["eeg", "meg", "mua", "lfp", "fmri", "mouse"]
 
 
-def tiny_config(calcium=True, fusion=True, spikes=True):
+def tiny_config(calcium=True, fusion=True):
     tok = dict(
         patches=10,
         sources=4,
@@ -40,10 +37,6 @@ def tiny_config(calcium=True, fusion=True, spikes=True):
             signal_type="calcium", patches=8, depth_slab_um=100.0, position_scale_um=300.0, time_block=1, lin_rank=8
         )
         samples["calcium"] = 1
-    if spikes:
-        tok["patch_len"]["spikes"] = 2
-        tok["sampling_rate"]["spikes"] = 100.0
-        samples["spikes"] = 2
     cfg = dict(
         model="tiny",
         version="0.2.0",
@@ -52,11 +45,11 @@ def tiny_config(calcium=True, fusion=True, spikes=True):
         tokenizer=tok,
         readout=dict(rank=2),
         subject_path=dict(dim=8),
-        image_tower=dict(layers=[8], groups=["eeg", "fmri", "sn22", "tcnp"], heads=2),
+        image_tower=dict(layers=[8], groups=["eeg", "fmri", "sn22"], heads=2),
         generation_head=dict(dim=16, rank=4, depth=1, samples=samples),
     )
     if fusion:
-        cfg["fusion"] = dict(layers=1, heads=2, probes=2, views=3, types=TYPES, mouse_groups=["sn22", "tcnp"])
+        cfg["fusion"] = dict(layers=1, heads=2, probes=2, views=3, types=TYPES, mouse_groups=["sn22"])
     return cfg
 
 
@@ -108,18 +101,6 @@ def calcium_source(c=60):
         fp=torch.randn(c, 6, generator=g),
     )
     return Source("toy/calcium", "calcium", "sn22", s)
-
-
-def spike_source(c=30, group="tcnp"):
-    g = torch.Generator().manual_seed(4)
-    s = dict(
-        xyz=torch.randn(c, 3, generator=g),
-        ori=torch.zeros(c, 3),
-        grid=torch.zeros(c, 2),
-        kind=torch.randint(0, 5, (c,), generator=g),
-        fp=torch.randn(c, 6, generator=g),
-    )
-    return Source("toy/spikes", "spikes", group, s)
 
 
 def static_calcium(n, c, bins=(1, 2, 3, 4, 5)):
@@ -198,49 +179,3 @@ def test_v1_style_model_has_no_fusion_and_no_calcium():
         m.embed_brain(x, calcium_source(), valid=v)
     with pytest.raises(ValueError, match="fusion"):
         m.embed_views([torch.randn(2, 7, 250)], [eeg_source()])
-
-
-def test_spikes_have_their_own_entry_and_output(model):
-    x, src = torch.randn(3, 30, 20), spike_source()
-    z = model.embed_brain(x, src)
-    assert z.shape == (3, 24) and torch.isfinite(z).all()
-    assert model.predict_response(z, src, from_brain=True).shape == (3, 30, 20)
-    assert model.encode(z, src).shape == (3, 30, 20)
-    for part in ("patch_embed", "sensor_attention", "readout"):
-        assert "spikes" in getattr(model.tokenizer, part)
-    assert all("spikes" in b.ffn for blk in model.tokenizer.blocks for b in (blk.time, blk.space))
-
-
-def test_spike_epoch_length_is_checked(model):
-    with pytest.raises(ValueError, match="20 bins of 10 ms"):
-        model.embed_brain(torch.randn(2, 30, 200), spike_source())
-
-
-def test_mouse_recordings_share_one_view_code_for_any_group(model):
-    x = torch.randn(3, 30, 20)
-    assert torch.equal(model.embed_brain(x, spike_source()), model.embed_brain(x, spike_source(group="new-lab")))
-
-
-def test_model_without_spike_output_reads_spikes_but_does_not_predict_them():
-    cfg = tiny_config()
-    del cfg["generation_head"]["samples"]["spikes"]
-    m = NeuroPlato(cfg).eval()
-    z = m.embed_brain(torch.randn(2, 30, 20), spike_source())
-    with pytest.raises(ValueError, match="does not predict"):
-        m.encode(z, spike_source())
-
-
-def test_sizes_of_one_repository(tmp_path):
-    torch.manual_seed(0)
-    save_card = eeg_source()
-    (tmp_path / "sources/toy").mkdir(parents=True)
-    save_card.save(tmp_path / "sources/toy/eeg.npz")
-    for folder, layers in (("", 2), ("S", 1)):
-        cfg = tiny_config()
-        cfg["tokenizer"]["layers"] = layers
-        (tmp_path / folder).mkdir(exist_ok=True)
-        (tmp_path / folder / "config.json").write_text(json.dumps(cfg))
-        save_file(NeuroPlato(cfg).state_dict(), str(tmp_path / folder / "model.safetensors"))
-    assert len(NeuroPlato.from_pretrained(tmp_path).tokenizer.blocks) == 2
-    small = NeuroPlato.from_pretrained(tmp_path, size="S")
-    assert len(small.tokenizer.blocks) == 1 and small.source("toy/eeg").n_sensors == 7

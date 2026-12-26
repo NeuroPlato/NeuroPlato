@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-SIGNAL_TYPES = ("eeg", "meg", "mua", "lfp", "fmri", "spikes", "calcium")  # a model reads the types listed in its config.json
+SIGNAL_TYPES = ("eeg", "meg", "mua", "lfp", "fmri", "calcium")  # calcium: XM models with the calcium entry
 _SENSOR_FIELDS = {"xyz", "ori", "grid", "kind", "erp", "tune", "fp", "streams", "prf", "fc"}
 
 
@@ -17,12 +17,11 @@ class Source:
     """Description of one source.
 
     name          e.g. ``things-meg/sub-01``
-    signal_type   ``eeg`` | ``meg`` | ``mua`` | ``lfp`` | ``fmri`` | ``spikes`` (sorted units) | ``calcium``
+    signal_type   ``eeg`` | ``meg`` | ``mua`` | ``lfp`` | ``fmri`` | ``calcium`` (NeuroPlato-XM)
     group         data-set group; selects the pooling queries of the image tower for galleries of this data set
     sensors       per-sensor tensors. Time series: ``xyz`` (C x 3), ``ori`` (C x 3), ``grid`` (C x 2), ``kind`` (C),
                   optional ``erp`` (C x 12), ``tune`` (C x 340) and ``fp`` (C x 66, XM: functional fingerprint of a
-                  neuron or unit). Spikes: units with ``xyz`` = (probe, 0, depth), standardised within the recording,
-                  and ``kind`` = area class (0 VISp, 1 other visual cortex, 2 LGN, 3 LP, 4 other). Calcium: neurons with ``xyz`` in units of 300 um (x, y centred, depth below the
+                  neuron or unit). Calcium: neurons with ``xyz`` in units of 300 um (x, y centred, depth below the
                   surface). fMRI: ``xyz`` (V x 3), ``streams`` (V x 8),
                   ``prf`` (V x 8), ``fc`` (V x 270).
     alignment     optional C x C whitening matrix applied to every trial before the tokenizer (Euclidean alignment,
@@ -52,7 +51,7 @@ class Source:
 
     def __repr__(self) -> str:
         extra = [k for k in ("erp", "tune", "fp", "fc") if k in self.sensors]
-        unit = {"fmri": "voxels", "calcium": "neurons", "spikes": "units"}.get(self.signal_type, "sensors")
+        unit = {"fmri": "voxels", "calcium": "neurons"}.get(self.signal_type, "sensors")
         return (f"Source({self.name!r}, {self.signal_type}, {self.n_sensors} {unit}"
                 f"{', metadata: ' + '+'.join(extra) if extra else ''}{', alignment' if self.alignment is not None else ''}"
                 f"{', subject path' if self.subject_path is not None else ''}{', unit table' if self.unit_table is not None else ''})")

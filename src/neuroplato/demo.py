@@ -2,7 +2,7 @@
 
     neuroplato demo                 # or: python demo/app.py
 
-Inference runs locally on CPU by default. EEG and MEG plots use a display-only minimum-norm template. The pictures are public-domain
+Inference runs locally on CPU by default. EEG and MEG plots use a display-only dSPM template. The pictures are public-domain
 pictures of the same object concepts (THINGSplus, CC0); they stand in for the photographs of the experiments, which are
 not redistributed.
 """

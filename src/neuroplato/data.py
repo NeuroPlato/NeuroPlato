@@ -58,25 +58,17 @@ class Example:
                 f"{'voxels' if self.source.signal_type == 'fmri' else 'sensors'} x {t} samples; {len(self.image_ids)} candidate images)")
 
 
-def list_examples(repo=None, revision=None) -> dict:
+def list_examples(repo=None, revision: str | None = None) -> dict:
     """Index of the example recordings: name -> description (data set, individual, licence, citation, size)."""
     return json.loads(hub.fetch("examples/index.json", repo, revision).read_text())["examples"]
 
 
-def load_example(name: str, repo=None, revision=None, size=None) -> Example:
-    """Download (once) and read one example, e.g. ``load_example("things-meg/sub-01")``.
-
-    revision, size  the values given to ``NeuroPlato.from_pretrained``: ``gallery_z`` holds embeddings of the image
-                    tower, so it has to come from the same model as the brain embeddings that are compared with it
-    """
+def load_example(name: str, repo=None, revision: str | None = None) -> Example:
+    """Download (once) and read one example, e.g. ``load_example("things-meg/sub-01")``."""
     path = Path(name) if str(name).endswith(".npz") else hub.fetch(f"examples/{name}.npz", repo, revision)
     with np.load(path, allow_pickle=False) as f:
         d = {k: f[k] for k in f.files}
     src = Source.from_arrays(d, name)
-    if size:  # the recordings are shared by all sizes, the candidate embeddings are not
-        from safetensors.numpy import load_file
-
-        d["gallery_z"] = load_file(str(hub.fetch(f"{size}/galleries.safetensors", repo, revision)))[src.name]
     t = lambda k, dt=torch.float32: torch.from_numpy(np.asarray(d[k])).to(dt)
     info = {k[5:]: (v.item() if np.ndim(v) == 0 else v) for k, v in d.items() if k.startswith("info_")}
     valid = torch.from_numpy(np.asarray(d["valid"]))[..., None] if "valid" in d else None
