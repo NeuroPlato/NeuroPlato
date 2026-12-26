@@ -5,7 +5,9 @@ the same layout.
     model.safetensors
     sources/<data set>/<individual>.npz        source cards
     subject_paths/<data set>/<individual>.safetensors
-    unit_tables/<data set>/<individual>.safetensors   NeuroPlato-XM: per-neuron rows of the training recordings
+    unit_tables/<data set>/<individual>.safetensors   per-neuron rows of the calcium recordings used in training
+    S/, M/                                     smaller sizes: their own config.json, model.safetensors, subject_paths/, unit_tables/
+    S/galleries.safetensors                    candidate embeddings of the example recordings for this size
     examples/<data set>/<individual>.npz       example recordings (see docs/DATA.md for the licences)
     examples/index.json
 """
@@ -15,8 +17,7 @@ import os
 from pathlib import Path
 
 
-DEFAULT_REPO = "NeuroPlato/neuroplato-base"  # weights of the arXiv v1 paper (2612.24909)
-DEFAULT_REVISION = "v1"  # the revision of DEFAULT_REPO that this version of the code uses
+DEFAULT_REPO = "NeuroPlato/neuroplato-base"  # sizes L (root), M and S; the first release is kept as revision "v1"
 
 
 class MissingBundleError(RuntimeError):
@@ -32,10 +33,6 @@ def resolve(repo: str | os.PathLike | None = None) -> str:
     return DEFAULT_REPO
 
 
-def _pin(repo: str, revision: str | None) -> str | None:
-    return DEFAULT_REVISION if revision is None and repo == DEFAULT_REPO else revision
-
-
 def fetch(filename: str, repo: str | os.PathLike | None = None, revision: str | None = None) -> Path:
     """Path of one file of the repository (downloaded once into the Hugging Face cache) or of the local folder."""
     repo = resolve(repo)
@@ -49,7 +46,7 @@ def fetch(filename: str, repo: str | os.PathLike | None = None, revision: str | 
     from huggingface_hub.errors import GatedRepoError, RepositoryNotFoundError
 
     try:
-        return Path(hf_hub_download(repo, filename, revision=_pin(repo, revision)))
+        return Path(hf_hub_download(repo, filename, revision=revision))
     except (RepositoryNotFoundError, GatedRepoError) as e:
         raise RuntimeError(
             f"Cannot read {repo!r} on the Hugging Face Hub. Check the repository name, or log in with `hf auth login` "
@@ -65,7 +62,7 @@ def exists(filename: str, repo: str | os.PathLike | None = None, revision: str |
         return (local / filename).is_file()
     from huggingface_hub import file_exists
 
-    return bool(file_exists(repo, filename, revision=_pin(repo, revision)))
+    return bool(file_exists(repo, filename, revision=revision))
 
 
 def fetch_dir(prefix: str, repo: str | os.PathLike | None = None, revision: str | None = None) -> Path:
@@ -76,4 +73,4 @@ def fetch_dir(prefix: str, repo: str | os.PathLike | None = None, revision: str 
         return local / prefix
     from huggingface_hub import snapshot_download
 
-    return Path(snapshot_download(repo, revision=_pin(repo, revision), allow_patterns=[prefix.rstrip("/") + "/*"])) / prefix
+    return Path(snapshot_download(repo, revision=revision, allow_patterns=[prefix.rstrip("/") + "/*"])) / prefix

@@ -35,8 +35,9 @@ function createCortex3D(mesh) {
     precision highp float;
     in float a,light;
     in vec4 areaA,areaB;
-    uniform int diff,idpass;
+    uniform int idpass;
     out vec4 color;
+    const vec3 scaleRGB[11]=vec3[11](vec3(5,48,97),vec3(33,102,172),vec3(67,147,195),vec3(146,197,222),vec3(209,229,240),vec3(247,247,247),vec3(253,219,199),vec3(244,165,130),vec3(214,96,77),vec3(178,24,43),vec3(103,0,31));
     void main(){
       float most=0.;int code=0;
       for(int i=0;i<7;i++){
@@ -49,10 +50,11 @@ function createCortex3D(mesh) {
       }
       float w=clamp(fwidth(most),.003,.5);
       float edge=(1.-smoothstep(.4,1.2,abs(most-.5)/w));
-      vec3 hot=clamp((a-vec3(0.,.365,.746))/vec3(.365,.381,.254),0.,1.);
-      vec3 signColor=a<0.?vec3(.075,.30,.72):vec3(.79,.075,.13);
-      vec3 rgb=diff==1?mix(vec3(1.),signColor,min(1.,abs(a))):hot;
-      if(areaB.w>.5)rgb=vec3(.62,.65,.68);
+      float u=5.+5.*clamp(a,-1.,1.);int k=min(9,int(u));
+      vec3 rgb=mix(scaleRGB[k],scaleRGB[k+1],u-float(k))/255.;
+      float soft=clamp(fwidth(a),.002,.05);
+      rgb=mix(vec3(.70,.72,.74),rgb,smoothstep(.2-soft,.2+soft,abs(a)));
+      if(areaB.w>.5)rgb=vec3(.70,.72,.74);
       vec3 shaded=rgb*light;
       float lum=dot(shaded,vec3(.2126,.7152,.0722));
       vec3 stroke=lum>.56?vec3(.11,.14,.18):vec3(.98);
@@ -142,9 +144,9 @@ function createCortex3D(mesh) {
     return {idx:idx<0?null:idx+k*side,depth:nearest}
   }
   const tag=id=>{const h=Math.floor(id/k),q=id%k,d=coords[h];return (h?'Right':'Left')+' · '+regions[d.parcels[q]]+' · v'+q};
-  function drawPass(width,height,mask,difference){
+  function drawPass(width,height,mask){
     const uniform=x=>gl.getUniformLocation(program,x);
-    gl.uniform1i(uniform('idpass'),+mask);gl.uniform1i(uniform('diff'),+difference);
+    gl.uniform1i(uniform('idpass'),+mask);
     for(let h=0;h<2;h++){
       const d=coords[h],y=h?0:height/2;
       gl.viewport(0,y,width,height/2);gl.scissor(0,y,width,height/2);
@@ -159,7 +161,7 @@ function createCortex3D(mesh) {
   function annotate(){
     coords.forEach(camera);
     const w=150,h=100,b=new Uint8Array(w*h*8);
-    drawPass(w,2*h,true,false);gl.readPixels(0,0,w,2*h,gl.RGBA,gl.UNSIGNED_BYTE,b);
+    drawPass(w,2*h,true);gl.readPixels(0,0,w,2*h,gl.RGBA,gl.UNSIGNED_BYTE,b);
     anchors=[];
     for(let side=0;side<2;side++){
       const buckets=Array.from({length:7},()=>[]);
@@ -178,7 +180,7 @@ function createCortex3D(mesh) {
     }
     last=revision
   }
-  function render(target,values,limit,diff=false,displayWidth=target.clientWidth){
+  function render(target,values,limit,displayWidth=target.clientWidth){
     if(!gl||gl.isContextLost())return false;
     const w=displayWidth>340?840:displayWidth<205?420:600,h=w*4/3;
     if(canvas.width!==w){canvas.width=w;canvas.height=h}
@@ -189,7 +191,7 @@ function createCortex3D(mesh) {
       for(let i=k,j=0;i<n;i++,j+=2)a[i]=(a[pairs[j]]+a[pairs[j+1]])/2;
       gl.bindBuffer(gl.ARRAY_BUFFER,d.dynamic);gl.bufferSubData(gl.ARRAY_BUFFER,0,a)
     });
-    drawPass(w,h,false,diff);
+    drawPass(w,h,false);
     if(target.width!==w||target.height!==h){target.width=w;target.height=h}
     const g=target.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);g.drawImage(canvas,0,0);
     g.setTransform(w/600,0,0,w/600,0,0);

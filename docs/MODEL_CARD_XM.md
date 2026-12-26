@@ -36,7 +36,7 @@ arXiv v1 (Section 2.6, Fig. 6f and Supplementary Fig. 10) describes NeuroPlato-X
 
 ## Model description
 
-As the base model, NeuroPlato-XM maps visual stimuli and neural responses into one 1,024-dimensional space and supports retrieval (decoding), encoding and conversion between recordings. The differences to the base model:
+As the base model of the first release (NeuroPlato v1), NeuroPlato-XM maps visual stimuli and neural responses into one 1,024-dimensional space and supports retrieval (decoding), encoding and conversion between recordings. The differences to the base model:
 
 - **Shared Transformer.** 12 blocks of width 384 (base: 8 of width 256), 64 latent sources for time series, feed-forward weights per signal type.
 - **Cross-view fusion.** The embedding of a recording is the latency read-out of the base model plus an attention probe (four queries) over the final token grid of the shared Transformer, after two cross-view attention layers with eight heads (`neuroplato.fusion`). Up to four recordings of the same images can be fused into one embedding with `model.embed_views`.
@@ -68,7 +68,7 @@ On test presentations of 30 recordings covering every signal type (EEG, MEG, fMR
 
 ## Intended use and limits
 
-The intended use, the limits on new individuals, response scale and distribution shift of the [base model card](https://github.com/NeuroPlato/NeuroPlato/blob/main/docs/MODEL_CARD.md) apply. In addition:
+The intended use, the limits on new individuals, response scale and distribution shift of the [base model card](https://github.com/NeuroPlato/NeuroPlato/blob/main/docs/MODEL_CARD_V1.md) apply. In addition:
 
 - **New mouse recordings.** The fingerprint `fp` of a neuron is computed from image-response pairs of the recording on a fixed image basis that is not part of this package yet; leave it out for new recordings.
 - **Calcium batches.** Whether calcium input is one value per neuron and where its response window lies is read from all trials passed together. Pass trials of one recording set-up with the same response window in one call.
@@ -76,4 +76,4 @@ The intended use, the limits on new individuals, response scale and distribution
 
 ## License and credit
 
-The inference code is released under the [MIT + NO CLAUDE License (MITNC-1.0)](https://github.com/NeuroPlato/NeuroPlato/blob/main/LICENSE); these weights are released under the [MIT + NO CLAUDE License (MITNC-1.0)](https://huggingface.co/NeuroPlato/neuroplato-xm/blob/main/LICENSE). The training datasets keep their own terms; see the [base model card](https://github.com/NeuroPlato/NeuroPlato/blob/main/docs/MODEL_CARD.md) and the paper for the list. Please cite [arXiv:2612.24909](https://arxiv.org/abs/2612.24909).
+The inference code is released under the [MIT + NO CLAUDE License (MITNC-1.0)](https://github.com/NeuroPlato/NeuroPlato/blob/main/LICENSE); these weights are released under the [MIT + NO CLAUDE License (MITNC-1.0)](https://huggingface.co/NeuroPlato/neuroplato-xm/blob/main/LICENSE). The training datasets keep their own terms; see the [base model card](https://github.com/NeuroPlato/NeuroPlato/blob/main/docs/MODEL_CARD_V1.md) and the paper for the list. Please cite [arXiv:2612.24909](https://arxiv.org/abs/2612.24909).

@@ -48,18 +48,25 @@ class NeuroPlato(nn.Module):
         self.register_buffer("logit_scale", torch.zeros(()))
         self._repo: str | None = None
         self._revision: str | None = None
+        self._folder = ""  # folder of this size inside the repository ("" or "S/")
 
     # ------------------------------------------------------------------ loading
     @classmethod
-    def from_pretrained(cls, repo: str | os.PathLike | None = None, device: str | torch.device = "cpu", revision: str | None = None) -> "NeuroPlato":
-        """Load the weights from an explicit Hub repository or local folder (see README)."""
+    def from_pretrained(cls, repo: str | os.PathLike | None = None, device: str | torch.device = "cpu", revision: str | None = None,
+                        size: str | None = None) -> "NeuroPlato":
+        """Load the weights from an explicit Hub repository or local folder (see README).
+
+        size  for a repository that holds several model sizes: the folder of a smaller one, e.g. ``"S"`` or ``"M"``
+              (default: the model at the root of the repository). Source cards are shared by all sizes.
+        """
         from safetensors.torch import load_file
 
-        config = json.loads(hub.fetch("config.json", repo, revision).read_text())
+        folder = f"{size}/" if size else ""
+        config = json.loads(hub.fetch(folder + "config.json", repo, revision).read_text())
         model = cls(config)
-        state = load_file(str(hub.fetch("model.safetensors", repo, revision)))
+        state = load_file(str(hub.fetch(folder + "model.safetensors", repo, revision)))
         model.load_state_dict(state, strict=True)
-        model._repo, model._revision = hub.resolve(repo), revision
+        model._repo, model._revision, model._folder = hub.resolve(repo), revision, folder
         return model.to(device).eval()
 
     @property
@@ -75,12 +82,12 @@ class NeuroPlato(nn.Module):
     def source(self, name: str) -> Source:
         """A source card of the repository, e.g. ``things-meg/sub-01`` (with the participant's path where one exists)."""
         src = Source.from_npz(hub.fetch(f"sources/{name}.npz", self._repo, self._revision), name)
-        sp = f"subject_paths/{name}.safetensors"
+        sp = f"{self._folder}subject_paths/{name}.safetensors"
         if src.signal_type == "fmri" and hub.exists(sp, self._repo, self._revision):
             from safetensors.torch import load_file
 
             src.subject_path = load_file(str(hub.fetch(sp, self._repo, self._revision)))["weight"]
-        ut = f"unit_tables/{name}.safetensors"
+        ut = f"{self._folder}unit_tables/{name}.safetensors"
         if src.signal_type == "calcium" and hub.exists(ut, self._repo, self._revision):
             from safetensors.torch import load_file
 
@@ -100,6 +107,10 @@ class NeuroPlato(nn.Module):
             raise ValueError("fMRI input is one response amplitude per voxel: trials x voxels x 1")
         if source.signal_type not in self.config["tokenizer"]["patch_len"] and source.signal_type != "fmri":
             raise ValueError(f"{source.name}: this model does not read {source.signal_type!r} recordings")
+        if source.signal_type == "spikes" and signal.shape[2] > self.default_samples("spikes"):
+            t = self.config["tokenizer"]
+            raise ValueError(f"{source.name}: spike input is trials x units x {self.default_samples('spikes')} bins of "
+                             f"{1000 / t['sampling_rate']['spikes']:g} ms, got {signal.shape[2]} samples")
 
     def _tokens(self, signal: torch.Tensor, valid: torch.Tensor, source: Source) -> Readout:
         if source.alignment is not None:
@@ -188,6 +199,8 @@ class NeuroPlato(nn.Module):
         The prediction is in the model's own units per sensor (trial-normalised signal); compare it with measurements
         by correlation across images, as in the paper.
         """
+        if target.signal_type not in self.generation_head.samples:
+            raise ValueError(f"{target.name}: this model does not predict {target.signal_type!r} recordings")
         samples = samples or self.default_samples(target.signal_type)
         target = target.to(self.device)
         e = self.tokenizer.embed_sensors(target.signal_type, target.sensors)

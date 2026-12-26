@@ -16,7 +16,7 @@ from .model import NeuroPlato, pool, rank_of
 
 def _load(a) -> NeuroPlato:
     t = time.time()
-    model = NeuroPlato.from_pretrained(a.repo, device=a.device, revision=a.revision)
+    model = NeuroPlato.from_pretrained(a.repo, device=a.device, revision=a.revision, size=a.size)
     n = sum(model.num_parameters().values())
     print(f"NeuroPlato {model.config['model']} · {n / 1e6:.1f}M parameters · {a.device} · loaded in {time.time() - t:.1f} s")
     return model
@@ -42,7 +42,7 @@ def cmd_examples(a) -> None:
 
 def cmd_decode(a) -> None:
     model = _load(a)
-    ex = load_example(a.example, a.repo, a.revision)
+    ex = load_example(a.example, a.repo, a.revision, a.size)
     print(ex)
     keep = ex.trial_rep < a.repetitions if a.repetitions else torch.ones_like(ex.trial_rep, dtype=torch.bool)
     t = time.time()
@@ -61,7 +61,7 @@ def cmd_decode(a) -> None:
 
 def cmd_encode(a) -> None:
     model = _load(a)
-    ex = load_example(a.example, a.repo, a.revision)
+    ex = load_example(a.example, a.repo, a.revision, a.size)
     print(ex)
     t = time.time()
     pred = model.encode(ex.gallery_z, ex.source).cpu()
@@ -73,7 +73,7 @@ def cmd_encode(a) -> None:
 
 def cmd_convert(a) -> None:
     model = _load(a)
-    src, tgt = load_example(a.example, a.repo, a.revision), load_example(a.target, a.repo, a.revision)
+    src, tgt = load_example(a.example, a.repo, a.revision, a.size), load_example(a.target, a.repo, a.revision, a.size)
     print(src)
     print(tgt)
     common = sorted(set(src.image_ids[int(i)] for i in src.query_images) & set(tgt.image_ids))
@@ -104,7 +104,8 @@ def cmd_demo(a) -> None:
 def main(argv=None) -> None:
     p = argparse.ArgumentParser(prog="neuroplato", description=f"NeuroPlato {__version__}: decoding, encoding and conversion of visual brain responses with one model.")
     p.add_argument("--repo", default=None, help="Hugging Face repository or local folder with the weights (default: NEUROPLATO_REPO or ./weights)")
-    p.add_argument("--revision", default=None, help="revision of the Hugging Face repository (default for neuroplato-base: v1)")
+    p.add_argument("--revision", default=None, help="tag of the Hugging Face repository, e.g. v1 for the first release (default: the current one)")
+    p.add_argument("--size", default=None, help="folder of a smaller model size in the repository, e.g. S or M (default: the model at its root)")
     p.add_argument("--device", default="cpu")
     s = p.add_subparsers(dest="command", required=True)
     s.add_parser("info", help="model summary and the list of source cards").set_defaults(f=cmd_info)

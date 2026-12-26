@@ -5,13 +5,13 @@ The PNGs in assets/fig were rendered from these SVGs with a headless browser at 
 import math
 
 GROUPS = [  # species, [(signal, dataset, top-1 %, candidates, colour light, colour dark)]
-    ("Human", [("EEG", "THINGS-EEG2", 96.3, 200, "#2a78d6", "#4b93ea"),
-               ("MEG", "THINGS-MEG", 81.2, 200, "#eb6834", "#f07b4b"),
-               ("fMRI", "THINGS-fMRI", 90.8, 100, "#3a3a38", "#c9c9c4")]),
-    ("Macaque", [("MUA", "TVSD", 99.5, 100, "#1baf7a", "#2cc48d"),
-                 ("LFP", "TVSD", 99.8, 100, "#9460c9", "#a97ee0")]),
-    ("Mouse", [("Calcium", "Sensorium 2022", 92.2, 100, "#c98a00", "#e3a92b"),
-               ("Spikes", "MTSD", 42.6, 100, "#c2185b", "#e0457f")]),
+    ("Human", [("EEG", "THINGS-EEG2", 97.4, 200, "#2a78d6", "#4b93ea"),
+               ("MEG", "THINGS-MEG", 81.8, 200, "#eb6834", "#f07b4b"),
+               ("fMRI", "THINGS-fMRI", 94.0, 100, "#3a3a38", "#c9c9c4")]),
+    ("Macaque", [("MUA", "TVSD", 100.0, 100, "#1baf7a", "#2cc48d"),
+                 ("LFP", "TVSD", 100.0, 100, "#9460c9", "#a97ee0")]),
+    ("Mouse", [("Calcium", "Du et al. 2025", 38.5, 500, "#c98a00", "#e3a92b"),
+               ("Spikes", "MTSD", 43.3, 100, "#c2185b", "#e0457f")]),
 ]
 
 
@@ -41,7 +41,7 @@ def svg(mode):
             out.append(f'<circle cx="{cx}" cy="{cy}" r="{R}" fill="none" stroke="{track}" stroke-width="{sw}"/>')
             out.append(f'<circle cx="{cx}" cy="{cy}" r="{R}" fill="none" stroke="{col}" stroke-width="{sw}" stroke-linecap="round" '
                        f'stroke-dasharray="{circ * v / 100:.1f} {circ:.1f}" transform="rotate(-90 {cx} {cy})"/>')
-            out.append(f'<text x="{cx}" y="{cy + 16}" text-anchor="middle" font-size="60" font-weight="700" fill="{ink}">{v:.1f}<tspan font-size="30" dx="2">%</tspan></text>')
+            out.append(f'<text x="{cx}" y="{cy + 16}" text-anchor="middle" font-size="60" font-weight="700" fill="{ink}">{v:.{0 if v == 100 else 1}f}<tspan font-size="30" dx="2">%</tspan></text>')
             out.append(f'<text x="{cx}" y="{cy + 52}" text-anchor="middle" font-size="22" fill="{sub}">{v * cand / 100:.0f}× chance</text>')
             out.append(f'<rect x="{cx - 12 - 10.5 * len(sig)}" y="{cy + R + 42}" width="20" height="20" rx="5" fill="{col}"/>')
             out.append(f'<text x="{cx + 14 - 10.5 * len(sig)}" y="{cy + R + 61}" font-size="32" font-weight="700" fill="{ink}">{sig}</text>')

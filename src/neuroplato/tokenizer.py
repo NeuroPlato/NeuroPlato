@@ -206,7 +206,7 @@ class NeuralTokenizer(nn.Module):
             return self._forward_fmri(signal, valid, sensors)
         if signal_type == CALCIUM:
             if self.calcium is None:
-                raise ValueError("this model has no calcium entry (use NeuroPlato/neuroplato-xm)")
+                raise ValueError("this model has no calcium entry")
             return self._forward_calcium(signal, valid, sensors, unit_table)
         b, c, t = signal.shape
         n, P = self.patch_len[signal_type], self.P
