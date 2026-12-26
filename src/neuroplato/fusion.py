@@ -16,6 +16,8 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
+MOUSE_TYPES = ("spikes", "calcium")  # signal types recorded in mice only
+
 
 class FusionBlock(nn.Module):
     """Pre-norm self-attention and MLP over the tokens of all views; absent tokens are masked out."""
@@ -69,7 +71,8 @@ class Fusion(nn.Module):
 
     def view_type(self, signal_type: str, group: str) -> str:
         """Type code of a view: the signal type, except that all mouse recordings share the code ``mouse``."""
-        return "mouse" if group in self.mouse_groups else signal_type
+        mouse = group in self.mouse_groups or signal_type in MOUSE_TYPES
+        return "mouse" if mouse else signal_type
 
     def forward(
         self, views: list[tuple[torch.Tensor, torch.Tensor, str]], present: torch.Tensor | None = None

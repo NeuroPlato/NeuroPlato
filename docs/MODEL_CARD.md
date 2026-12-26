@@ -1,116 +1,136 @@
----
-tags:
-  - neuroscience
-  - eeg
-  - meg
-  - fmri
-  - electrophysiology
-  - brain-decoding
-  - brain-encoding
----
+# NeuroPlato model card
 
-# NeuroPlato · Base inference model
-
-This card documents the base model of the [inference package](https://github.com/NeuroPlato/NeuroPlato), as used for the results of [arXiv:2612.24909](https://arxiv.org/abs/2612.24909) (version 1). The weights are on [Hugging Face](https://huggingface.co/NeuroPlato/neuroplato-base).
-
-## Model description
-
-NeuroPlato represents visual stimuli and neural responses in a common 1,024-dimensional space. The base model supports human EEG, MEG and fMRI and macaque multi-unit activity and local field potentials.
-
-| Task | Given | Returned |
-|:--|:--|:--|
-| Retrieval | Single or repeated visual responses and a fixed image gallery | Candidate indices and cosine similarities |
-| Encoding | An image embedding and a target source card | Predicted activity at each sensor or voxel |
-| Conversion | Brain responses and source and target cards | Predicted responses in the target recording system |
-
-The model uses 64 latent sources for temporal signals, 256 spatial patches for fMRI and eight Transformer blocks. The 91,698,776 parameters include 48,296,576 in the neural tokenizer and Transformer, 8,401,112 in the read-out, 15,034,368 in the image tower, 9,480,960 in the generation head and 10,485,760 in the shared fMRI projection. The frozen image encoder and participant-specific fMRI projections are excluded.
-
-## Files
-
-The [weights repository](https://huggingface.co/NeuroPlato/neuroplato-base) uses this layout. No model files or trial arrays are included in Git.
-
-| Relative path | Role |
-|:--|:--|
-| `config.json` and `model.safetensors` | Architecture and 783 stored tensors, including buffers. The weight file is 366.9 MB. |
-| `sources/index.json` and `sources/<dataset>/<individual>.npz` | 21 recording descriptions for 17 human participants and two macaques, each macaque recorded with MUA and LFP |
-| `examples/index.json` and `examples/<dataset>/<individual>.npz` | Nine extracts with trial responses, image labels, cached gallery embeddings and measured means |
-| `examples/pictures/` | 372 THINGSplus concept illustrations for the live demo |
-| `reference/index.json` and `reference/<dataset>/<individual>.npz` | Nine sets of reference inputs and research outputs for numerical checks |
-
-## Usage
-
-Install the code as described in the [quickstart](https://github.com/NeuroPlato/NeuroPlato#quickstart). `from_pretrained()` downloads the weights repository into the Hugging Face cache on first use. To use a local copy instead, put it under `weights/` or point `NEUROPLATO_REPO` to it.
+NeuroPlato is a foundation model of visual brain activity ([arXiv:2612.24909](https://arxiv.org/abs/2612.24909)). One model maps images and recordings of seven modalities in three species into a common 1,024-dimensional space: human EEG, MEG and fMRI, macaque multi-unit activity and LFP, and mouse spikes and two-photon calcium imaging. The models come in three sizes, together with recording descriptions and example recordings. They load with the [inference package](https://github.com/NeuroPlato/NeuroPlato):
 
 ```python
 import neuroplato as npl
-from neuroplato.data import load_example
 
-model = npl.NeuroPlato.from_pretrained()
-ex = load_example("things-eeg2/sub-01")
-use = ex.trial_rep == 0
-z = model.embed_brain(ex.trials[use], ex.source)
-indices, scores = npl.retrieve(z, ex.gallery_z, k=5)
-print(indices.shape, scores.shape)
+model = npl.NeuroPlato.from_pretrained()                       # L, the main model
+model = npl.NeuroPlato.from_pretrained(size="S")               # or "M"
+z = model.embed_brain(signal, source)                          # one recording
+z = model.embed_views([eeg, meg], [eeg_source, meg_source])    # several recordings of the same images, fused
 ```
 
-Both outputs have shape `(24, 5)`. Each row ranks candidates for one presentation. To embed new images, install the vision extra and load the separately distributed [OpenCLIP ViT-H/14 image encoder](https://huggingface.co/h94/IP-Adapter/tree/main/models/image_encoder). Cached galleries do not require that download.
+| Size | Folder | Width × blocks | Neural encoder | Released parameters |
+|:--|:--|:--|--:|--:|
+| **L** (default) | root | 384 × 12 | 220.1M | 278,775,012 |
+| M | `M/` | 256 × 8 | 67.7M | 113,910,756 |
+| S | `S/` | 128 × 6 | 14.5M | 49,361,124 |
 
-## Intended use and limits
+*Neural encoder* counts the neural tokenizers and transformer, without individual-specific fMRI maps and per-neuron calcium embeddings. *Released parameters* counts all weights in `model.safetensors`:
 
-This model supports research on visual responses to controlled stimuli. Use recordings with appropriate consent and permissions. It has no clinical, diagnostic or individual decision-making validation. The retrieval task assumes a known gallery and time-locked recordings. It cannot infer private thoughts or reconstruct arbitrary experiences.
+| Released parameters | L | M | S |
+|:--|--:|--:|--:|
+| Neural tokenizers and transformer | 218,808,588 | 66,862,988 | 14,052,364 |
+| Read-out to the common space | 12,596,440 | 8,401,112 | 4,205,784 |
+| Image projection head | 15,058,944 | 15,058,944 | 15,058,944 |
+| Detokenizer | 9,678,976 | 9,678,976 | 9,678,976 |
+| Shared fMRI projection | 15,728,640 | 10,485,760 | 5,242,880 |
+| Cross-view fusion head | 6,903,424 | 3,422,976 | 1,122,176 |
+| **Total** | 278,775,012 | 113,910,756 | 49,361,124 |
 
-- **New individuals.** Recording geometry, calibration and preprocessing matter. An unseen participant needs a compatible card. An absent participant-specific fMRI projection changes the inference path for affected datasets.
-- **Response scale.** Predictions are in model-normalized units. Evaluate correlation across shared images. A pattern correlation within one image has a different interpretation.
-- **Distribution shift.** The validation sets cover a limited range of visual stimuli, tasks and recording hardware. Performance outside these conditions is unknown.
-- **Scope.** Image reconstruction, mouse recordings and training are outside this release.
+The *Neural encoder* count also includes parameters that no computation of the final model uses: 1,329,664 (L), 855,552 (M) and 479,744 (S). They are left out of the files. Added to the first row, they give 220,138,252, 67,718,540 and 14,532,108. `model.safetensors` contains no individual-specific fMRI maps, no per-neuron calcium embeddings and no weights of the frozen image encoder.
 
-## Training data and provenance
+## Tasks
 
-The study’s base-model dataset table lists 98 training individuals and 15 additional held-out individuals across 12 datasets. MEG and fMRI in THINGS-data count separately. The local examples come from THINGS-EEG2, THINGS-data and TVSD. The remaining datasets are listed to document training provenance.
-
-| Dataset | Recording | Source terms and access |
+| Task | Given | Returned |
 |:--|:--|:--|
-| [THINGS-EEG2](https://osf.io/3jk45/) | EEG | CC BY 4.0 for the recordings. Original stimulus images are excluded. [Gifford et al., 2022](https://doi.org/10.1016/j.neuroimage.2022.119754) |
-| [THINGS-data](https://doi.org/10.25452/figshare.plus.c.6161151) | MEG and fMRI | CC0 1.0 for the corresponding recordings. [Hebart et al., 2023](https://doi.org/10.7554/eLife.82580) |
-| [TVSD](https://doi.gin.g-node.org/10.12751/g-node.hc7zlv/) | Macaque MUA and LFP | CC BY 4.0. Papale and Roelfsema, *THINGS Ventral-stream Spiking Dataset*, 2024 |
-| [Alljoined-1.6M](https://huggingface.co/datasets/Alljoined/Alljoined-1.6M) | EEG | CC BY-NC-SA 4.0 on the dataset card |
-| [THINGS-EEG1](https://openneuro.org/datasets/ds003825) | EEG | CC0 on OpenNeuro. Check the specific distribution when using a mirror. |
-| [Active Visual Semantics](https://www.kietzmannlab.uni-osnabrueck.de/avs/data_access.html) | MEG | CC BY 4.0, with additional attribution and ethical-use guidance. Scene images have separate terms. |
-| [Natural Scenes Dataset](https://naturalscenesdataset.org/) | fMRI | NSD Data Sharing and Usage Agreement. Participants’ files and dataset components are excluded. |
-| [CNeuroMod-THINGS](https://docs.cneuromod.ca/contents/license.html) | fMRI | CC0 for openly released participants. Access to sub-04 requires a separate agreement. |
-| [LAION-fMRI](https://laion-fmri.hebartlab.com/faq.html) | fMRI | CC0 for fMRI and derivatives. Stimuli are subject to a separate data use agreement and are excluded. |
-| [BOLD5000](https://bold5000-dataset.github.io/website/terms.html) | fMRI | CC0 for fMRI. Images and original annotations have separate terms. |
-| [Caption Scene Dataset](https://github.com/lishurui0612/caption_scene_dataset) | fMRI | Access the data through the linked Science Data Bank record. The companion repository uses CC BY-NC-ND 4.0. Confirm the terms of the data files separately. |
+| Decoding | Single or repeated responses and an image gallery | Candidate indices and cosine similarities |
+| Encoding | An image embedding and a description of the target sensors | Predicted response at each sensor, voxel, neuron or unit |
+| Conversion | A recording and the descriptions of its sensors and of the target sensors | Predicted response in the target recording |
+| Fusion | Up to four recordings of the same images | One embedding per image |
 
-The experimental photographs are excluded. Display images come from the [THINGSplus CC0 set](https://things-initiative.org/) (Stoinski, Perkuhn and Hebart, 2024). [Data preparation, source terms and attribution](https://github.com/NeuroPlato/NeuroPlato/blob/main/docs/DATA.md) are maintained with the code.
+## Model description
+
+- **Tokenizers.** EEG, MEG, multi-unit activity, LFP and mouse spikes are divided into ten temporal patches; in each patch, 64 learned queries per modality pool the responses across sites by attention. For fMRI, local cross-attention pools voxels around 256 cortical centres. For calcium imaging, weighted responses are summed within up to 128 spatial patches. Each modality has its own input projection, queries, feed-forward layers and read-out.
+- **Transformer.** Blocks of self-attention over time and over space, shared across modalities.
+- **Image side.** A projection head pools patch tokens of layers 8, 11, 16 and 24 of a frozen OpenCLIP ViT-H/14.
+- **Detokenizer.** It generates 128 latent sources per temporal patch and mixes them at every target site with weights predicted from the sensor descriptors.
+- **Mouse spike output.** After joint pretraining, the spike output layer and its modality embedding (131,840 parameters) were trained on MTSD with all other weights frozen, separately for each size.
+
+## Training
+
+Joint pretraining on 16 datasets (6.5 million trials, 189,000 images) for 10,000 steps, seed 0. Excluded from training: the 372 THINGS concepts of the THINGS-EEG2, THINGS-MEG and TVSD test sets and 149 validation concepts, the held-out individuals of the main split (18, among them one mouse each of MTSD, Sensorium 2022 and Du et al. 2025) and four further NSD participants.
+
+| Species | Datasets |
+|:--|:--|
+| Human | THINGS-EEG1, THINGS-EEG2, Alljoined-1.6M, THINGS-MEG, AVS, THINGS-fMRI, NSD, CNeuroMod-THINGS, LAION-fMRI, BOLD5000, CSD, NOD (EEG, MEG, fMRI) |
+| Macaque | TVSD (multi-unit activity and LFP) |
+| Mouse | MTSD (Neuropixels spikes), Sensorium 2022 and Du et al. 2025 (calcium imaging) |
 
 ## Evaluation
 
-Image retrieval on held-out images for participants included in training. The study averaged two runs and pooled repeated presentations. These results are for the base study protocol in Fig. 2b. The released checkpoint is one of the two runs, so scores measured with it alone can differ slightly.
+Top-1 image retrieval on held-out images in individuals included in training (size L, mean of two training runs, repetitions averaged).
 
-| Benchmark | Candidates | Chance | Top-1 |
+| Benchmark | Signal | Candidates | Chance | Top-1 |
+|:--|:--|--:|--:|--:|
+| THINGS-EEG2 | Human EEG | 200 | 0.5% | 97.4% |
+| THINGS-MEG | Human MEG | 200 | 0.5% | 81.8% |
+| THINGS-fMRI | Human fMRI | 100 | 1.0% | 94.0% |
+| NSD | Human fMRI | 300 | 0.33% | 97.4% |
+| TVSD | Macaque multi-unit activity | 100 | 1.0% | 100% |
+| TVSD | Macaque LFP | 100 | 1.0% | 100% |
+| MTSD | Mouse Neuropixels spikes | 100 | 1.0% | 43.3% |
+| Sensorium 2022 | Mouse calcium imaging | 100 | 1.0% | 86.9% |
+| Du et al. 2025 | Mouse calcium imaging | 500 | 0.2% | 38.5% |
+
+Single EEG trials reach 35.8% on THINGS-EEG2. With individuals held out in fivefold cross-validation, accuracy is 26.2% on THINGS-EEG2, 9.5% on THINGS-MEG, 39.7% on THINGS-fMRI and 35.8% on NSD. Those scores come from the cross-validation models, which are not part of the weights repository.
+
+The released weights on the same test sets, one training run (seed 0) per size:
+
+| Benchmark | Candidates | L | M | S |
+|:--|--:|--:|--:|--:|
+| THINGS-EEG2 | 200 | 97.0% | 96.6% | 93.2% |
+| THINGS-EEG2, single trials | 200 | 35.5% | 34.1% | 29.6% |
+| THINGS-MEG | 200 | 81.9% | 78.1% | 72.0% |
+| THINGS-fMRI | 100 | 93.3% | 93.7% | 89.7% |
+| NSD | 300 | 97.4% | 97.1% | 96.8% |
+| LAION-fMRI | 881 | 94.0% | 91.7% | 91.1% |
+| TVSD, multi-unit activity | 100 | 100% | 100% | 100% |
+| TVSD, LFP | 100 | 100% | 99.0% | 100% |
+| MTSD | 100 | 42.3% | 41.2% | 35.8% |
+| Sensorium 2022 | 100 | 87.0% | 84.5% | 85.3% |
+| Du et al. 2025 | 500 | 39.1% | 39.5% | 37.2% |
+
+Human and macaque recordings: trial embeddings averaged across repetitions before ranking. Mouse recordings: responses averaged across repetitions before the model. NSD: neural-to-image accuracy over 30 draws of 300 candidates.
+
+## Files
+
+The [weights repository](https://huggingface.co/NeuroPlato/neuroplato-base) uses this layout.
+
+| Relative path | Role |
+|:--|:--|
+| `config.json`, `model.safetensors` | Size L |
+| `M/`, `S/` | The same two files for sizes M and S, and `galleries.safetensors`, their candidate embeddings of the example recordings |
+| `sources/index.json`, `sources/<dataset>/<individual>.npz` | 21 recording descriptions: 17 human participants (THINGS-EEG2, THINGS-MEG, THINGS-fMRI) and two macaques (TVSD, multi-unit activity and LFP each) |
+| `examples/index.json`, `examples/<dataset>/<individual>.npz` | Nine extracts with trial responses, image labels, candidate embeddings of size L and measured means |
+| `examples/pictures/` | 372 THINGSplus concept illustrations for the demo |
+| `reference/index.json`, `reference/<dataset>/<individual>.npz` | Reference inputs and research outputs of size L for five recordings, one per human and macaque signal |
+| `SHA256SUMS` | Checksums of all weight files |
+
+The first release (model card [MODEL_CARD_V1.md](https://github.com/NeuroPlato/NeuroPlato/blob/main/docs/MODEL_CARD_V1.md)) stays available as revision `v1` of the same repository: `from_pretrained(revision="v1")` and `load_example(name, revision="v1")`.
+
+## Numerical check
+
+For each size, the `neuroplato` package was compared with the research code on 30 recordings, 10 of them outside the training set, covering EEG, MEG, fMRI, macaque multi-unit activity, LFP, spikes and calcium imaging. Both ran on the same GPU with the same inputs.
+
+| Output | L | M | S |
 |:--|--:|--:|--:|
-| THINGS-EEG2 | 200 | 0.5% | 96.3% |
-| THINGS-MEG | 200 | 0.5% | 81.2% |
-| THINGS-fMRI | 100 | 1% | 90.8% |
-| TVSD MUA | 100 | 1% | 99.5% |
-| TVSD LFP | 100 | 1% | 99.8% |
+| Brain embeddings, largest relative difference | 3.4e-7 | 2.6e-7 | 2.8e-7 |
+| Image embeddings, encoding and conversion, largest relative difference | 0 | 0 | 0 |
+| Recordings with equal top-1 accuracy | 30 of 30 | 30 of 30 | 30 of 30 |
 
-With individuals held out, THINGS-EEG2 top-1 accuracy was 25.9%. The reference fixtures test agreement with the research implementation. They do not estimate population performance.
+## Intended use and limits
+
+This model supports research on visual responses to controlled stimuli. Use recordings with appropriate consent and permissions. It has no clinical, diagnostic or individual decision-making validation. Retrieval assumes a known gallery and time-locked recordings.
+
+- **New humans and macaques.** Sensor descriptors are estimated from unlabelled recordings; the weights stay unchanged. A participant outside the training set has no participant-specific fMRI map.
+- **New mice.** The tuning fingerprint of a neuron or unit is estimated from image–response pairs of the recording, on an image basis that is not part of this package yet. Leave `fp` out for new recordings.
+- **Predicted mouse spikes.** On validation images, the predictions correlate with the recorded responses at a mean Pearson *r* of 0.045 (L), 0.046 (M) and 0.044 (S) per unit across the 126 training recordings.
+- **Response scale.** Predictions are in normalised units. Evaluate correlations across images.
+- **Calcium batches.** Pass trials of one recording set-up with the same response window in one call: the response window is read from all trials passed together.
+- **Scope.** Image and video reconstruction and the models fine-tuned on Allen Visual Coding and Sensorium 2023 are not part of the weights repository.
 
 ## License and credit
 
-The original inference code is released under the [MIT + NO CLAUDE License (MITNC-1.0)](https://github.com/NeuroPlato/NeuroPlato/blob/main/LICENSE). The weights of `neuroplato-base`, trained on all datasets listed above, are released under the [MIT + NO CLAUDE License (MITNC-1.0)](https://huggingface.co/NeuroPlato/neuroplato-base/blob/main/LICENSE). The recording extracts in the weights repository keep the terms of their datasets (THINGS-EEG2 and TVSD: CC BY 4.0; THINGS-data: CC0 1.0), and the training datasets keep their own terms, listed above.
-
-### Authors and affiliations
-
-**Dongyang Li**<sup>1,3,4</sup> · **Fan Ye**<sup>1,3,4</sup> · **Liyuan Wang**<sup>2,3,&#42;</sup> · **Xiaoxuan Jia**<sup>1,3,4,&#42;</sup>
-
-1. Center for Life Sciences and Artificial Intelligence, School of Life Sciences, Tsinghua University, Beijing, China
-2. Department of Psychological and Cognitive Sciences, Tsinghua University, Beijing, China
-3. IDG/McGovern Institute for Brain Research, Tsinghua University, Beijing, China
-4. Tsinghua-Peking Center for Life Sciences, Tsinghua University, Beijing, China
-
-<sup>&#42;</sup> Corresponding authors are **Liyuan Wang** and **Xiaoxuan Jia**.
-
-Please cite the paper: Li, D., Ye, F., Wang, L. & Jia, X. *A foundation model of visual brain activity across modalities and species*. arXiv:2612.24909 (2026). https://arxiv.org/abs/2612.24909
+Code and weights are released under the [MIT + NO CLAUDE License (MITNC-1.0)](https://github.com/NeuroPlato/NeuroPlato/blob/main/LICENSE). The training datasets keep their own terms; see [DATA.md](https://github.com/NeuroPlato/NeuroPlato/blob/main/docs/DATA.md#sources-and-terms). The recording extracts keep the terms of their datasets (THINGS-EEG2 and TVSD: CC BY 4.0; THINGS-data: CC0 1.0). Please cite [arXiv:2612.24909](https://arxiv.org/abs/2612.24909).

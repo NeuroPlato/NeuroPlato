@@ -1,4 +1,4 @@
-"""Display-only, template dSPM for EEG and MEG. No model inputs or scores are modified."""
+"""Display-only, template minimum-norm source estimates for EEG and MEG. No model inputs or scores are modified."""
 from __future__ import annotations
 
 import base64
@@ -15,44 +15,36 @@ HERE = Path(__file__).parent
 SIGNALS = ("eeg", "meg")
 
 
-@lru_cache(maxsize=2)
-def _operator(signal):
-    # Responses to unit impulses at each channel, computed with MNE on fsaverage.
-    # Rows are consecutive XYZ triplets at the ico-4 subset of the ico-5 inverse.
-    with np.load(HERE / "dspm.npz", allow_pickle=False) as archive:
-        return archive[signal], str(archive[signal + "_layout"])
-
-
-def _magnitude(kernel, x):
-    """Batched vector inverse, then norm, in image × time × source order."""
-    n, channels, bins = x.shape
-    vectors = kernel @ x.transpose(1, 0, 2).reshape(channels, -1)
-    vectors = vectors.reshape(-1, 3, n, bins)
-    return np.linalg.norm(vectors, axis=1).transpose(1, 2, 0)
+@lru_cache(maxsize=4)
+def _operator(signal, recording=None):
+    # Minimum norm without noise normalization, computed with MNE on fsaverage, for the
+    # normalized values the model works with. The EEG operator undoes the session whitening,
+    # interpolates noisy electrodes and applies the average reference. MEG channels are
+    # returned to sensor units with the scale of each example recording.
+    # Rows are the ico-4 subset of the ico-5 inverse, projected on the outward cortical normal; the medial wall is zero.
+    with np.load(HERE / "source.npz", allow_pickle=False) as archive:
+        kernel, layout = archive[signal], str(archive[signal + "_layout"])
+        if signal == "meg":
+            names = [str(n) for n in archive["meg_recordings"]]
+            scale = archive["meg_scale"]
+            kernel = kernel * (scale[names.index(recording)] if recording in names else scale.mean(0))
+        return kernel, layout
 
 
 @lru_cache(maxsize=12)
-def _baseline(signal: str, reference: torch.Tensor):
-    """Cache only the means for an immutable set of examples, in bounded batches."""
-    kernel, _ = _operator(signal)
-    x = reference.detach().cpu().numpy()
-    centre = x.mean(axis=0, dtype=np.float64).astype(np.float32)
-    total = np.zeros((x.shape[-1], len(kernel) // 3), np.float64)
-    for start in range(0, len(x), 8):
-        total += _magnitude(kernel, x[start:start + 8] - centre).sum(axis=0, dtype=np.float64)
-    return centre, (total / len(x)).astype(np.float32)
+def _mean(reference: torch.Tensor):
+    """Mean over an immutable set of images at each channel and time."""
+    return reference.detach().cpu().numpy().mean(axis=0, dtype=np.float64).astype(np.float32)
 
 
 def _contrast(ex, response, reference):
-    """Image contrast in dSPM magnitude, relative to the same bin at each source."""
+    """Signed source amplitude along the cortical normal, after removing the mean over images: time × source."""
     signal = ex.source.signal_type
-    kernel, layout = _operator(signal)
+    kernel, layout = _operator(signal, ex.source.name)
     xyz = ex.source.sensors["xyz"].detach().cpu().numpy().astype("<f4")
     if hashlib.sha256(xyz.tobytes()).hexdigest() != layout:
-        raise ValueError("The dSPM template requires the example montage in its original channel order.")
-    centre, baseline = _baseline(signal, reference)
-    x = response.detach().cpu().numpy() - centre
-    return _magnitude(kernel, x[None])[0] - baseline
+        raise ValueError("The source template requires the example montage in its original channel order.")
+    return (kernel @ (response.detach().cpu().numpy() - _mean(reference))).T
 
 
 @lru_cache(maxsize=1)
@@ -67,13 +59,13 @@ def _geometry():
 
 
 def contrast(ex, response, reference):
-    """Keep the legacy lateral sampling for offline figures and correlations."""
+    """Signed amplitudes at the lateral samples, for offline figures and correlations."""
     return _contrast(ex, response, reference)[:, _geometry()[1]]
 
 
-def _pack(field, signed):
-    step = max(float(np.abs(field).max()) / (127 if signed else 255), 1e-10)
-    packed = np.rint(field / step).astype("i1" if signed else "u1")
+def _pack(field):
+    step = max(float(np.abs(field).max()) / 127, 1e-10)
+    packed = np.rint(field / step).astype("i1")
     return [step, base64.b64encode(packed.tobytes()).decode("ascii")]
 
 
@@ -93,35 +85,21 @@ def panel(ex, maps, rate, r=None):
     """Send quantized cortical fields only. Scores always use unquantized contrasts."""
     signal = ex.source.signal_type
     active, lateral = _geometry()
-    kernel, _ = _operator(signal)
-    delta = np.stack([_contrast(ex, x, ref) for _, x, ref in maps])
-    full = _magnitude(kernel, torch.stack([x for _, x, _ in maps]).detach().cpu().numpy())
+    series = np.stack([_contrast(ex, x, ref) for _, x, ref in maps])
     pair = len(maps) == 2
     count = len(maps[0][2])
     duration = ex.bin * 1000 / rate[signal]
-    frames = full.shape[1]
+    frames = series.shape[1]
 
     def limit(v):
-        return max(float(np.percentile(v[..., active], 99.99)), 1e-7)
+        return max(float(np.percentile(np.abs(v[..., active]), 99)), 1e-7)
 
-    payload = dict(fields=[], limits=[], residual=[], sensor=[], source=[])
-    modes = ["Full response", "Image contrast"]
-    for i, series in enumerate((full, delta)):
-        payload["fields"].append([_pack(v, i == 1) for v in series])
-        payload["limits"].append(limit(series))
-        if pair:
-            payload["residual"].append(limit(abs(series[1] - series[0])))
+    payload = dict(fields=[_pack(v) for v in series], limit=limit(series), residual=0, sensor=[], source=[])
     if pair:
-        payload["source"] = _source_scores(delta, lateral)
+        payload["residual"] = limit(series[1] - series[0])
+        payload["source"] = _source_scores(series, lateral[active[lateral]])
         if r is not None:
             payload["sensor"] = r.mean(0).tolist()
-    else:
-        # Independent of the selected presentation count. Average before the vector norm.
-        mean = ex.measured.detach().cpu().numpy().mean(0, dtype=np.float64).astype("f4")
-        evoked = _magnitude(kernel, mean[None])[0]
-        payload["fields"].append([_pack(evoked, False)])
-        payload["limits"].append(max(float(evoked.max()), 1e-7))
-        modes.append("Evoked mean")
 
     def buttons(names, attr):
         return "".join(
@@ -139,9 +117,8 @@ def panel(ex, maps, rate, r=None):
     return f"""
     <section class="np-source" data-ms="{duration}" data-count="{count}" data-all="{len(ex.measured)}"
       data-series='{encoded}'>
-      <header><strong>{signal.upper()} · dSPM source estimate</strong><output></output></header>
+      <header><strong>{signal.upper()} · source estimate</strong><output></output></header>
       <div class="np-toolbar">
-        <div class="np-modes" role="group" aria-label="Response">{buttons(modes, 'response')}</div>
         <div class="np-modes" role="group" aria-label="Comparison">{views}</div>
       </div>
       <div class="np-angles"></div>
@@ -154,7 +131,7 @@ def panel(ex, maps, rate, r=None):
         <span>{frames * duration:,.0f} ms</span>
       </div>
       <input hidden class="np-wipe" type="range" aria-label="Swipe divider" min="0" max="100" value="50">
-      <div class="np-key"><span class="np-min"></span><i></i><span class="np-max"></span>
+      <div class="np-key"><span class="np-min"></span><i>0</i><span class="np-max"></span>
         <label>Brightness <select aria-label="Shared brightness">
           <option value="1">1×</option><option value="2">2×</option><option value="4">4×</option>
         </select></label></div>

@@ -1,4 +1,5 @@
 """Tests that need no weights."""
+import numpy as np
 import torch
 
 from neuroplato import euclidean_alignment, pool, rank_of, retrieve
@@ -60,3 +61,18 @@ def test_missing_local_file_stays_local(tmp_path):
 
     with pytest.raises(FileNotFoundError, match="model.safetensors"):
         hub.fetch("model.safetensors", tmp_path)
+
+
+def test_example_gallery_follows_the_model_size(tmp_path):
+    from safetensors.numpy import save_file
+
+    from neuroplato.data import load_example
+
+    name = "things-eeg2/sub-01"
+    (tmp_path / "examples/things-eeg2").mkdir(parents=True)
+    (tmp_path / "S").mkdir()
+    np.savez(tmp_path / f"examples/{name}.npz", name=name, signal_type="eeg", group="eeg", sens_xyz=np.zeros((3, 3)), image_ids=["a", "b"], concepts=["a", "b"],
+             gallery_z=np.zeros((2, 4)), trials=np.zeros((2, 3, 5)), trial_image=[0, 1], trial_rep=[0, 0], measured=np.zeros((2, 3, 1)), bin=5)
+    save_file({name: np.ones((2, 4), np.float32)}, tmp_path / "S/galleries.safetensors")
+    assert load_example(name, tmp_path).gallery_z.sum() == 0
+    assert load_example(name, tmp_path, size="S").gallery_z.sum() == 8

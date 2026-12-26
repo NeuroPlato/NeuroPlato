@@ -1,6 +1,6 @@
 """Mouse calcium-imaging decoder for Sensorium 2022: population responses to a static image -> image embedding.
 
-This is the decoder behind the Sensorium 2022 number of the arXiv v1 paper (2612.24909, Fig. 5): top-1 identification
+This is the decoder behind the Sensorium 2022 number of version 1 of the paper (arXiv:2612.24909v1, Fig. 5): top-1 identification
 of the 100 test images among themselves, responses averaged over the repetitions of each image, mean over the four
 mice the decoder was trained on (92.2 %). It is a separate model from ``NeuroPlato`` (``neuroplato-base``):
 

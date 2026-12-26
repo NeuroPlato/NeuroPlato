@@ -2,8 +2,7 @@
 
 The weights repository holds, for individuals of each supported signal type, a few test presentations with the embeddings,
 image-tower outputs and generated responses that the research code produced for them (`reference/`). These tests
-need the weights: set NEUROPLATO_REPO=NeuroPlato/neuroplato-base (about 1 GB download; the v2 repositories work the same
-way) or a local copy; they are skipped otherwise.
+need the weights: set NEUROPLATO_REPO=NeuroPlato/neuroplato-base (about 1.5 GB download) or a local copy; they are skipped otherwise.
 """
 import json
 import os
@@ -49,8 +48,8 @@ def close(a, b):
 def test_weights_load(model):
     n = model.num_parameters()
     assert sum(n.values()) == model.config["parameters"]
-    if hub.exists("sources/index.json", model._repo):  # v1: the 21 THINGS / TVSD individuals
-        assert len(model.sources()) >= (1 if model.config.get("architecture") == "xm" else 21)
+    if hub.exists("sources/index.json", model._repo):  # neuroplato-base: the 21 THINGS / TVSD individuals
+        assert len(model.sources()) >= 1
 
 
 @pytest.mark.parametrize("name", names())

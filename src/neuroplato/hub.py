@@ -5,7 +5,9 @@ the same layout.
     model.safetensors
     sources/<data set>/<individual>.npz        source cards
     subject_paths/<data set>/<individual>.safetensors
-    unit_tables/<data set>/<individual>.safetensors   NeuroPlato-XM: per-neuron rows of the training recordings
+    unit_tables/<data set>/<individual>.safetensors   per-neuron rows of the calcium recordings used in training
+    S/, M/                                     smaller sizes: their own config.json, model.safetensors, subject_paths/, unit_tables/
+    S/galleries.safetensors                    candidate embeddings of the example recordings for this size
     examples/<data set>/<individual>.npz       example recordings (see docs/DATA.md for the licences)
     examples/index.json
 """
@@ -15,7 +17,7 @@ import os
 from pathlib import Path
 
 
-DEFAULT_REPO = "NeuroPlato/neuroplato-base"  # weights of the arXiv v1 paper (2612.24909)
+DEFAULT_REPO = "NeuroPlato/neuroplato-base"  # sizes L (root), M and S; the first release is kept as revision "v1"
 
 
 class MissingBundleError(RuntimeError):
