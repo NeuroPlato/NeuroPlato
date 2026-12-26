@@ -21,7 +21,7 @@ from . import cortex, hub
 from .data import Example, bin_time, list_examples, load_example, pearson
 from .model import NeuroPlato
 
-COLOUR = {"eeg": "#2a78d6", "meg": "#eb6834", "mua": "#1baf7a", "lfp": "#9460c9", "fmri": "#3a3a38"}
+COLOUR = {"eeg": "#2a78d6", "meg": "#eb6834", "mua": "#1baf7a", "lfp": "#8a5bc4", "fmri": "#b23e5b"}
 LABEL = {"eeg": "EEG", "meg": "MEG", "mua": "MUA", "lfp": "LFP", "fmri": "fMRI"}
 AREA = {2: "V1", 3: "V4", 4: "IT"}
 INK, GRID, FONT = "#1c1c1a", "#e7e6e1", "Inter, Helvetica, Arial, sans-serif"

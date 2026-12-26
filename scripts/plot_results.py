@@ -7,11 +7,11 @@ import math
 GROUPS = [  # species, [(signal, dataset, top-1 %, candidates, colour light, colour dark)]
     ("Human", [("EEG", "THINGS-EEG2", 97.4, 200, "#2a78d6", "#4b93ea"),
                ("MEG", "THINGS-MEG", 81.8, 200, "#eb6834", "#f07b4b"),
-               ("fMRI", "THINGS-fMRI", 94.0, 100, "#3a3a38", "#c9c9c4")]),
+               ("fMRI", "THINGS-fMRI", 94.0, 100, "#b23e5b", "#d9627f")]),
     ("Macaque", [("MUA", "TVSD", 100.0, 100, "#1baf7a", "#2cc48d"),
-                 ("LFP", "TVSD", 100.0, 100, "#9460c9", "#a97ee0")]),
-    ("Mouse", [("Calcium", "Du et al. 2025", 38.5, 500, "#c98a00", "#e3a92b"),
-               ("Spikes", "MTSD", 43.3, 100, "#c2185b", "#e0457f")]),
+                 ("LFP", "TVSD", 100.0, 100, "#b384e6", "#c19bec")]),
+    ("Mouse", [("Calcium", "Du et al. 2025", 38.5, 500, "#e0b000", "#efc432"),
+               ("Spikes", "MTSD", 43.3, 100, "#96512a", "#bd7747")]),
 ]
 
 

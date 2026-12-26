@@ -12,6 +12,7 @@ All notable changes to this project are documented here. The format follows [Kee
 Tag `v2`. The first release is tag `v1`, in this repository and in the weights repository.
 
 ### Changed
+- Logo, results rings, local demo and screenshots use one colour per signal for all seven signals, as in the paper.
 - `NeuroPlato/neuroplato-base` now holds the models for all seven signals in three sizes, with their examples and reference outputs. The first release stays available with `revision="v1"`; code of tag `v1` needs the weights of that tag.
 - `load_example` and `list_examples` take `revision` and `size`; the command line takes `--revision`.
 - README figures, animation and demo screenshots show the current models. Model card `docs/MODEL_CARD.md`; card of the first release `docs/MODEL_CARD_V1.md`.

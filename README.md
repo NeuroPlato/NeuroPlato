@@ -113,14 +113,16 @@ videos: six selected Sensorium 2023 test clips of five mice · Bauer25 (Bauer et
 
 ## Model zoo
 
-| Model | Reads | Tasks | Size | Download |
-|:--|:--|:--|--:|:--|
-| 🧠&nbsp;**NeuroPlato&nbsp;L**<br><sub>default · 16 datasets</sub> | **Human** EEG · MEG · fMRI<br>**Macaque** multi-unit · LFP<br>**Mouse** Neuropixels spikes · calcium imaging | Decoding<br>Encoding<br>Conversion<br>Cross-view fusion | 278.8M | [🤗&nbsp;Weights](https://huggingface.co/NeuroPlato/neuroplato-base)<br>[📄&nbsp;Card](docs/MODEL_CARD.md) |
-| 🧠&nbsp;**NeuroPlato&nbsp;XL**<br><sub>`size="XL"`</sub> | as L | as L, except prediction of mouse spikes | 587.1M | [🤗&nbsp;Weights](https://huggingface.co/NeuroPlato/neuroplato-base/tree/main/XL)<br>[📄&nbsp;Card](docs/MODEL_CARD.md) |
-| 🧠&nbsp;**NeuroPlato&nbsp;M**<br><sub>`size="M"`</sub> | as L | as L | 113.9M | [🤗&nbsp;Weights](https://huggingface.co/NeuroPlato/neuroplato-base/tree/main/M)<br>[📄&nbsp;Card](docs/MODEL_CARD.md) |
-| 🧠&nbsp;**NeuroPlato&nbsp;S**<br><sub>`size="S"`</sub> | as L | as L | 49.4M | [🤗&nbsp;Weights](https://huggingface.co/NeuroPlato/neuroplato-base/tree/main/S)<br>[📄&nbsp;Card](docs/MODEL_CARD.md) |
+One model in four sizes. Every size reads all seven signals and runs decoding, encoding, conversion and cross-view fusion with one set of weights. Details: [model card](docs/MODEL_CARD.md).
 
-<sub>All weights are released under the MIT + NO CLAUDE License (MITNC-1.0). Size excludes the frozen image encoder, the per-subject fMRI projections and the per-neuron calcium tables. Load with `npl.NeuroPlato.from_pretrained()`; `size="XL"`, `size="M"` or `size="S"` selects another size.</sub>
+| Model | Parameters | Width&nbsp;×&nbsp;blocks | Weights | Load with |
+|:--|--:|:--:|:--|:--|
+| **NeuroPlato&nbsp;XL** | 587.1M | 512&nbsp;×&nbsp;16 | [🤗&nbsp;2.35&nbsp;GB](https://huggingface.co/NeuroPlato/neuroplato-base/tree/main/XL) | `from_pretrained(size="XL")` |
+| **NeuroPlato&nbsp;L**&nbsp;·&nbsp;default | 278.8M | 384&nbsp;×&nbsp;12 | [🤗&nbsp;1.12&nbsp;GB](https://huggingface.co/NeuroPlato/neuroplato-base) | `from_pretrained()` |
+| **NeuroPlato&nbsp;M** | 113.9M | 256&nbsp;×&nbsp;8 | [🤗&nbsp;0.46&nbsp;GB](https://huggingface.co/NeuroPlato/neuroplato-base/tree/main/M) | `from_pretrained(size="M")` |
+| **NeuroPlato&nbsp;S** | 49.4M | 128&nbsp;×&nbsp;6 | [🤗&nbsp;0.20&nbsp;GB](https://huggingface.co/NeuroPlato/neuroplato-base/tree/main/S) | `from_pretrained(size="S")` |
+
+<sub>Parameters: without the frozen image encoder, the per-subject fMRI projections and the per-neuron calcium tables · XL does not predict mouse spikes · weights under the MIT + NO CLAUDE License (MITNC-1.0)</sub>
 
 ## Quickstart
 

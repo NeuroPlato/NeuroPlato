@@ -20,10 +20,10 @@
 <text x="450.0" y="426" text-anchor="middle" font-size="26" fill="#9198a1">THINGS-MEG</text>
 <text x="450.0" y="460" text-anchor="middle" font-size="26" fill="#9198a1">1 of 200 images</text>
 <circle cx="750.0" cy="220" r="104" fill="none" stroke="#262c36" stroke-width="22"/>
-<circle cx="750.0" cy="220" r="104" fill="none" stroke="#c9c9c4" stroke-width="22" stroke-linecap="round" stroke-dasharray="614.2 653.5" transform="rotate(-90 750.0 220)"/>
+<circle cx="750.0" cy="220" r="104" fill="none" stroke="#d9627f" stroke-width="22" stroke-linecap="round" stroke-dasharray="614.2 653.5" transform="rotate(-90 750.0 220)"/>
 <text x="750.0" y="236" text-anchor="middle" font-size="60" font-weight="700" fill="#f0f3f6">94.0<tspan font-size="30" dx="2">%</tspan></text>
 <text x="750.0" y="272" text-anchor="middle" font-size="22" fill="#9198a1">94× chance</text>
-<rect x="696.0" y="366" width="20" height="20" rx="5" fill="#c9c9c4"/>
+<rect x="696.0" y="366" width="20" height="20" rx="5" fill="#d9627f"/>
 <text x="722.0" y="385" font-size="32" font-weight="700" fill="#f0f3f6">fMRI</text>
 <text x="750.0" y="426" text-anchor="middle" font-size="26" fill="#9198a1">THINGS-fMRI</text>
 <text x="750.0" y="460" text-anchor="middle" font-size="26" fill="#9198a1">1 of 100 images</text>
@@ -38,28 +38,28 @@
 <text x="1110.0" y="426" text-anchor="middle" font-size="26" fill="#9198a1">TVSD</text>
 <text x="1110.0" y="460" text-anchor="middle" font-size="26" fill="#9198a1">1 of 100 images</text>
 <circle cx="1410.0" cy="220" r="104" fill="none" stroke="#262c36" stroke-width="22"/>
-<circle cx="1410.0" cy="220" r="104" fill="none" stroke="#a97ee0" stroke-width="22" stroke-linecap="round" stroke-dasharray="653.5 653.5" transform="rotate(-90 1410.0 220)"/>
+<circle cx="1410.0" cy="220" r="104" fill="none" stroke="#c19bec" stroke-width="22" stroke-linecap="round" stroke-dasharray="653.5 653.5" transform="rotate(-90 1410.0 220)"/>
 <text x="1410.0" y="236" text-anchor="middle" font-size="60" font-weight="700" fill="#f0f3f6">100<tspan font-size="30" dx="2">%</tspan></text>
 <text x="1410.0" y="272" text-anchor="middle" font-size="22" fill="#9198a1">100× chance</text>
-<rect x="1366.5" y="366" width="20" height="20" rx="5" fill="#a97ee0"/>
+<rect x="1366.5" y="366" width="20" height="20" rx="5" fill="#c19bec"/>
 <text x="1392.5" y="385" font-size="32" font-weight="700" fill="#f0f3f6">LFP</text>
 <text x="1410.0" y="426" text-anchor="middle" font-size="26" fill="#9198a1">TVSD</text>
 <text x="1410.0" y="460" text-anchor="middle" font-size="26" fill="#9198a1">1 of 100 images</text>
 <text x="1920.0" y="48" text-anchor="middle" font-size="38" font-weight="700" fill="#f0f3f6">Mouse</text>
 <line x1="1644" y1="72" x2="2196" y2="72" stroke="#3d444d" stroke-width="2"/>
 <circle cx="1770.0" cy="220" r="104" fill="none" stroke="#262c36" stroke-width="22"/>
-<circle cx="1770.0" cy="220" r="104" fill="none" stroke="#e3a92b" stroke-width="22" stroke-linecap="round" stroke-dasharray="251.6 653.5" transform="rotate(-90 1770.0 220)"/>
+<circle cx="1770.0" cy="220" r="104" fill="none" stroke="#efc432" stroke-width="22" stroke-linecap="round" stroke-dasharray="251.6 653.5" transform="rotate(-90 1770.0 220)"/>
 <text x="1770.0" y="236" text-anchor="middle" font-size="60" font-weight="700" fill="#f0f3f6">38.5<tspan font-size="30" dx="2">%</tspan></text>
 <text x="1770.0" y="272" text-anchor="middle" font-size="22" fill="#9198a1">192× chance</text>
-<rect x="1684.5" y="366" width="20" height="20" rx="5" fill="#e3a92b"/>
+<rect x="1684.5" y="366" width="20" height="20" rx="5" fill="#efc432"/>
 <text x="1710.5" y="385" font-size="32" font-weight="700" fill="#f0f3f6">Calcium</text>
 <text x="1770.0" y="426" text-anchor="middle" font-size="26" fill="#9198a1">Du et al. 2025</text>
 <text x="1770.0" y="460" text-anchor="middle" font-size="26" fill="#9198a1">1 of 500 images</text>
 <circle cx="2070.0" cy="220" r="104" fill="none" stroke="#262c36" stroke-width="22"/>
-<circle cx="2070.0" cy="220" r="104" fill="none" stroke="#e0457f" stroke-width="22" stroke-linecap="round" stroke-dasharray="282.9 653.5" transform="rotate(-90 2070.0 220)"/>
+<circle cx="2070.0" cy="220" r="104" fill="none" stroke="#bd7747" stroke-width="22" stroke-linecap="round" stroke-dasharray="282.9 653.5" transform="rotate(-90 2070.0 220)"/>
 <text x="2070.0" y="236" text-anchor="middle" font-size="60" font-weight="700" fill="#f0f3f6">43.3<tspan font-size="30" dx="2">%</tspan></text>
 <text x="2070.0" y="272" text-anchor="middle" font-size="22" fill="#9198a1">43× chance</text>
-<rect x="1995.0" y="366" width="20" height="20" rx="5" fill="#e0457f"/>
+<rect x="1995.0" y="366" width="20" height="20" rx="5" fill="#bd7747"/>
 <text x="2021.0" y="385" font-size="32" font-weight="700" fill="#f0f3f6">Spikes</text>
 <text x="2070.0" y="426" text-anchor="middle" font-size="26" fill="#9198a1">MTSD</text>
 <text x="2070.0" y="460" text-anchor="middle" font-size="26" fill="#9198a1">1 of 100 images</text>
