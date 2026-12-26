@@ -115,9 +115,9 @@ videos: six selected Sensorium 2023 test clips of five mice · Bauer25 (Bauer et
 
 | Model | Reads | Tasks | Size | Download |
 |:--|:--|:--|--:|:--|
-| 🧠 **NeuroPlato L**<br><sub>default · 16 datasets</sub> | **Human** EEG · MEG · fMRI<br>**Macaque** multi-unit · LFP<br>**Mouse** Neuropixels spikes · calcium imaging | Decoding<br>Encoding<br>Conversion<br>Cross-view fusion | 278.8M | [🤗 Weights](https://huggingface.co/NeuroPlato/neuroplato-base)<br>[📄 Model&nbsp;card](docs/MODEL_CARD.md) |
-| 🧠 **NeuroPlato M**<br><sub>`size="M"`</sub> | as L | as L | 113.9M | [🤗 Weights](https://huggingface.co/NeuroPlato/neuroplato-base/tree/main/M)<br>[📄 Model&nbsp;card](docs/MODEL_CARD.md) |
-| 🧠 **NeuroPlato S**<br><sub>`size="S"`</sub> | as L | as L | 49.4M | [🤗 Weights](https://huggingface.co/NeuroPlato/neuroplato-base/tree/main/S)<br>[📄 Model&nbsp;card](docs/MODEL_CARD.md) |
+| 🧠 **NeuroPlato&nbsp;L**<br><sub>default · 16 datasets</sub> | **Human** EEG · MEG · fMRI<br>**Macaque** multi-unit · LFP<br>**Mouse** Neuropixels spikes · calcium imaging | Decoding<br>Encoding<br>Conversion<br>Cross-view fusion | 278.8M | [🤗 Weights](https://huggingface.co/NeuroPlato/neuroplato-base)<br>[📄 Card](docs/MODEL_CARD.md) |
+| 🧠 **NeuroPlato&nbsp;M**<br><sub>`size="M"`</sub> | as L | as L | 113.9M | [🤗 Weights](https://huggingface.co/NeuroPlato/neuroplato-base/tree/main/M)<br>[📄 Card](docs/MODEL_CARD.md) |
+| 🧠 **NeuroPlato&nbsp;S**<br><sub>`size="S"`</sub> | as L | as L | 49.4M | [🤗 Weights](https://huggingface.co/NeuroPlato/neuroplato-base/tree/main/S)<br>[📄 Card](docs/MODEL_CARD.md) |
 
 <sub>All weights are released under the MIT + NO CLAUDE License (MITNC-1.0). Size excludes the frozen image encoder, the per-subject fMRI projections and the per-neuron calcium tables. Load with `npl.NeuroPlato.from_pretrained()`; `size="M"` or `size="S"` selects a smaller model.</sub>
 
