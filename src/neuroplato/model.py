@@ -56,7 +56,7 @@ class NeuroPlato(nn.Module):
                         size: str | None = None) -> "NeuroPlato":
         """Load the weights from an explicit Hub repository or local folder (see README).
 
-        size  for a repository that holds several model sizes: the folder of a smaller one, e.g. ``"S"`` or ``"M"``
+        size  for a repository that holds several model sizes: the folder of another one, e.g. ``"XL"``, ``"M"`` or ``"S"``
               (default: the model at the root of the repository). Source cards are shared by all sizes.
         """
         from safetensors.torch import load_file

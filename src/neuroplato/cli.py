@@ -105,7 +105,7 @@ def main(argv=None) -> None:
     p = argparse.ArgumentParser(prog="neuroplato", description=f"NeuroPlato {__version__}: decoding, encoding and conversion of visual brain responses with one model.")
     p.add_argument("--repo", default=None, help="Hugging Face repository or local folder with the weights (default: NEUROPLATO_REPO or ./weights)")
     p.add_argument("--revision", default=None, help="tag of the Hugging Face repository, e.g. v1 for the first release (default: the current one)")
-    p.add_argument("--size", default=None, help="folder of a smaller model size in the repository, e.g. S or M (default: the model at its root)")
+    p.add_argument("--size", default=None, help="folder of another model size in the repository: XL, M or S (default: the model at its root)")
     p.add_argument("--device", default="cpu")
     s = p.add_subparsers(dest="command", required=True)
     s.add_parser("info", help="model summary and the list of source cards").set_defaults(f=cmd_info)

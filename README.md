@@ -41,7 +41,7 @@
 
 ## News
 
-- **2026-12-26** · 🧠 **v2**: one model for all seven signals, in [three sizes](https://huggingface.co/NeuroPlato/neuroplato-base), with a new [live demo](https://huggingface.co/spaces/NeuroPlato/NeuroPlato).
+- **2026-12-26** · 🧠 **v2**: one model for all seven signals, in [four sizes](https://huggingface.co/NeuroPlato/neuroplato-base), with a new [live demo](https://huggingface.co/spaces/NeuroPlato/NeuroPlato).
 - **2026-12-16** · 🚀 First release of code and weights: [`v1`](https://github.com/NeuroPlato/NeuroPlato/tree/v1)
 - **2026-12-15** · 📄 Paper on [arXiv](https://arxiv.org/abs/2612.24909)
 
@@ -116,10 +116,11 @@ videos: six selected Sensorium 2023 test clips of five mice · Bauer25 (Bauer et
 | Model | Reads | Tasks | Size | Download |
 |:--|:--|:--|--:|:--|
 | 🧠&nbsp;**NeuroPlato&nbsp;L**<br><sub>default · 16 datasets</sub> | **Human** EEG · MEG · fMRI<br>**Macaque** multi-unit · LFP<br>**Mouse** Neuropixels spikes · calcium imaging | Decoding<br>Encoding<br>Conversion<br>Cross-view fusion | 278.8M | [🤗&nbsp;Weights](https://huggingface.co/NeuroPlato/neuroplato-base)<br>[📄&nbsp;Card](docs/MODEL_CARD.md) |
+| 🧠&nbsp;**NeuroPlato&nbsp;XL**<br><sub>`size="XL"`</sub> | as L | as L, except prediction of mouse spikes | 587.1M | [🤗&nbsp;Weights](https://huggingface.co/NeuroPlato/neuroplato-base/tree/main/XL)<br>[📄&nbsp;Card](docs/MODEL_CARD.md) |
 | 🧠&nbsp;**NeuroPlato&nbsp;M**<br><sub>`size="M"`</sub> | as L | as L | 113.9M | [🤗&nbsp;Weights](https://huggingface.co/NeuroPlato/neuroplato-base/tree/main/M)<br>[📄&nbsp;Card](docs/MODEL_CARD.md) |
 | 🧠&nbsp;**NeuroPlato&nbsp;S**<br><sub>`size="S"`</sub> | as L | as L | 49.4M | [🤗&nbsp;Weights](https://huggingface.co/NeuroPlato/neuroplato-base/tree/main/S)<br>[📄&nbsp;Card](docs/MODEL_CARD.md) |
 
-<sub>All weights are released under the MIT + NO CLAUDE License (MITNC-1.0). Size excludes the frozen image encoder, the per-subject fMRI projections and the per-neuron calcium tables. Load with `npl.NeuroPlato.from_pretrained()`; `size="M"` or `size="S"` selects a smaller model.</sub>
+<sub>All weights are released under the MIT + NO CLAUDE License (MITNC-1.0). Size excludes the frozen image encoder, the per-subject fMRI projections and the per-neuron calcium tables. Load with `npl.NeuroPlato.from_pretrained()`; `size="XL"`, `size="M"` or `size="S"` selects another size.</sub>
 
 ## Quickstart
 
@@ -131,7 +132,7 @@ cd NeuroPlato
 python -m pip install ".[demo]"     # Python 3.10 or later
 ```
 
-`from_pretrained()` downloads the [weights](https://huggingface.co/NeuroPlato/neuroplato-base) from Hugging Face on first use (1.1 GB; `size="M"` 0.46 GB, `size="S"` 0.2 GB); examples are fetched when they are loaded. For a local copy, use `weights/` or `NEUROPLATO_REPO` ([layout](docs/MODEL_CARD.md#files)). Offline replay without weights: [demo/replay.html](demo/replay.html).
+`from_pretrained()` downloads the [weights](https://huggingface.co/NeuroPlato/neuroplato-base) from Hugging Face on first use (1.1 GB; `size="XL"` 2.35 GB, `size="M"` 0.46 GB, `size="S"` 0.2 GB); examples are fetched when they are loaded. For a local copy, use `weights/` or `NEUROPLATO_REPO` ([layout](docs/MODEL_CARD.md#files)). Offline replay without weights: [demo/replay.html](demo/replay.html).
 
 ### Command line
 

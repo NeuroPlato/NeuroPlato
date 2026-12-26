@@ -4,6 +4,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+- Size XL (587.1 million released parameters) in `NeuroPlato/neuroplato-base`: `from_pretrained(size="XL")` and `neuroplato --size XL`. It decodes mouse spikes but does not predict them (no spike output layer).
+
 ## [0.2.0] - 2026-12-26
 
 Tag `v2`. The first release is tag `v1`, in this repository and in the weights repository.
