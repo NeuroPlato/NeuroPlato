@@ -7,12 +7,14 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Added
 - Size XL (587.1 million released parameters) in `NeuroPlato/neuroplato-base`: `from_pretrained(size="XL")` and `neuroplato --size XL`. It decodes mouse spikes but does not predict them (no spike output layer).
 
+### Changed
+- Logo, results rings, local demo and screenshots use one colour per signal for all seven signals, as in the paper.
+
 ## [0.2.0] - 2026-12-26
 
 Tag `v2`. The first release is tag `v1`, in this repository and in the weights repository.
 
 ### Changed
-- Logo, results rings, local demo and screenshots use one colour per signal for all seven signals, as in the paper.
 - `NeuroPlato/neuroplato-base` now holds the models for all seven signals in three sizes, with their examples and reference outputs. The first release stays available with `revision="v1"`; code of tag `v1` needs the weights of that tag.
 - `load_example` and `list_examples` take `revision` and `size`; the command line takes `--revision`.
 - README figures, animation and demo screenshots show the current models. Model card `docs/MODEL_CARD.md`; card of the first release `docs/MODEL_CARD_V1.md`.
