@@ -41,8 +41,9 @@
 
 ## News
 
-- **2026-12-26** · 🧠 **v2**: one model for all seven signals, in [three sizes](https://huggingface.co/NeuroPlato/neuroplato-base), with a new [live demo](https://huggingface.co/spaces/NeuroPlato/NeuroPlato). The numbers below are those of v2. The first release stays available as tag `v1`: [code](https://github.com/NeuroPlato/NeuroPlato/tree/v1) · [weights](https://huggingface.co/NeuroPlato/neuroplato-base/tree/v1) · [compare](https://github.com/NeuroPlato/NeuroPlato/compare/v1...v2)
-- **2026-12** · 📄 Paper on [arXiv](https://arxiv.org/abs/2612.24909) · 🎮 [live demo](https://huggingface.co/spaces/NeuroPlato/NeuroPlato) · 🧰 inference code and CLI
+- **2026-12-26** · 🧠 **v2**: one model for all seven signals, in [three sizes](https://huggingface.co/NeuroPlato/neuroplato-base), with a new [live demo](https://huggingface.co/spaces/NeuroPlato/NeuroPlato).
+- **2026-12-16** · 🚀 First release of code and weights: [`v1`](https://github.com/NeuroPlato/NeuroPlato/tree/v1)
+- **2026-12-15** · 📄 Paper on [arXiv](https://arxiv.org/abs/2612.24909)
 
 ## Highlights
 
@@ -114,14 +115,11 @@ videos: six selected Sensorium 2023 test clips of five mice · Bauer25 (Bauer et
 
 | Model | Reads | Tasks | Size | Download |
 |:--|:--|:--|--:|:--|
-| 🧠 **NeuroPlato L**<br><sub>default · 16 datasets</sub> | **Human** EEG · MEG · fMRI<br>**Macaque** multi-unit · LFP<br>**Mouse** Neuropixels spikes · calcium imaging | Decoding<br>Encoding<br>Conversion<br>Cross-view fusion | 278.8M | [🤗 Weights](https://huggingface.co/NeuroPlato/neuroplato-base)<br>[📄 Model card](docs/MODEL_CARD.md) |
-| 🧠 **NeuroPlato M**<br><sub>`size="M"`</sub> | as L | as L | 113.9M | [🤗 Weights](https://huggingface.co/NeuroPlato/neuroplato-base/tree/main/M)<br>[📄 Model card](docs/MODEL_CARD.md) |
-| 🧠 **NeuroPlato S**<br><sub>`size="S"`</sub> | as L | as L | 49.4M | [🤗 Weights](https://huggingface.co/NeuroPlato/neuroplato-base/tree/main/S)<br>[📄 Model card](docs/MODEL_CARD.md) |
-| 🧠 **NeuroPlato v1**<br><sub>`revision="v1"` · 12 datasets</sub> | **Human** EEG · MEG · fMRI<br>**Macaque** multi-unit · LFP | Decoding<br>Encoding<br>Conversion | 91.7M | [🤗 Weights](https://huggingface.co/NeuroPlato/neuroplato-base/tree/v1)<br>[📄 Model card](docs/MODEL_CARD_V1.md) |
-| 🧠 **NeuroPlato-XM**<br><sub>cross-view fusion · adds mouse spikes and calcium imaging</sub> | **Human** EEG · MEG · fMRI<br>**Macaque** multi-unit · LFP<br>**Mouse** Neuropixels spikes · calcium imaging | Decoding<br>Encoding<br>Conversion<br>Cross-view fusion | 249.8M | [🤗 Weights](https://huggingface.co/NeuroPlato/neuroplato-xm)<br>[📄 Model card](docs/MODEL_CARD_XM.md) |
-| 🐭 **Mouse decoder**<br><sub>Sensorium 2022</sub> | **Mouse** V1 calcium imaging | Image identification<br><sub>92.2% top-1 of 100</sub> | 76.6M | [🤗 Weights](https://huggingface.co/NeuroPlato/neuroplato-mouse-sensorium2022)<br>[📄 Model card](docs/MODEL_CARD_MOUSE.md) |
+| 🧠 **NeuroPlato L**<br><sub>default · 16 datasets</sub> | **Human** EEG · MEG · fMRI<br>**Macaque** multi-unit · LFP<br>**Mouse** Neuropixels spikes · calcium imaging | Decoding<br>Encoding<br>Conversion<br>Cross-view fusion | 278.8M | [🤗 Weights](https://huggingface.co/NeuroPlato/neuroplato-base)<br>[📄 Model&nbsp;card](docs/MODEL_CARD.md) |
+| 🧠 **NeuroPlato M**<br><sub>`size="M"`</sub> | as L | as L | 113.9M | [🤗 Weights](https://huggingface.co/NeuroPlato/neuroplato-base/tree/main/M)<br>[📄 Model&nbsp;card](docs/MODEL_CARD.md) |
+| 🧠 **NeuroPlato S**<br><sub>`size="S"`</sub> | as L | as L | 49.4M | [🤗 Weights](https://huggingface.co/NeuroPlato/neuroplato-base/tree/main/S)<br>[📄 Model&nbsp;card](docs/MODEL_CARD.md) |
 
-<sub>All weights are released under the MIT + NO CLAUDE License (MITNC-1.0). Size of the NeuroPlato models excludes the frozen image encoder, the per-subject fMRI projections and the per-neuron calcium tables; size of the mouse decoder counts every stored value, including its image tower. Load with `npl.NeuroPlato.from_pretrained()` or `MouseCalciumDecoder.from_pretrained()`.</sub>
+<sub>All weights are released under the MIT + NO CLAUDE License (MITNC-1.0). Size excludes the frozen image encoder, the per-subject fMRI projections and the per-neuron calcium tables. Load with `npl.NeuroPlato.from_pretrained()`; `size="M"` or `size="S"` selects a smaller model.</sub>
 
 ## Quickstart
 
@@ -163,10 +161,6 @@ print(f"{(ranks == 0).sum().item()} of {len(ranks)} correct")
 
 More: [decode](examples/01_decode.py), [encode](examples/02_encode.py), [convert](examples/03_convert.py), [your own images](examples/04_your_own_images.py) (needs `".[vision]"` + the [ViT-H/14 image encoder](https://huggingface.co/h94/IP-Adapter/tree/main/models/image_encoder)).
 
-**Versions.** `from_pretrained(revision="v1")` with `load_example(..., revision="v1")`, or `neuroplato --revision v1 …`, runs the first release with the current package. The code of tag `v1` needs the weights of that tag: `hf download NeuroPlato/neuroplato-base --revision v1 --local-dir weights`.
-
-**Mouse calcium imaging (Sensorium 2022).** [`examples/05_mouse_sensorium2022.py`](examples/05_mouse_sensorium2022.py) reproduces the 92.2% of its model card from the [official data](https://gin.g-node.org/cajal/Sensorium2022) with the released decoder ([model card](docs/MODEL_CARD_MOUSE.md)).
-
 ### Loading with `torch.hub`
 
 ```python
@@ -201,7 +195,6 @@ neuroplato demo
 | Inference package, command line, [examples](examples/), tests | ✅ Available |
 | Offline replay and local demo | ✅ Available |
 | Model weights | ✅ [Hugging Face](https://huggingface.co/NeuroPlato/neuroplato-base) ([model zoo](#model-zoo)) |
-| Mouse calcium decoder, Sensorium 2022 ([model card](docs/MODEL_CARD_MOUSE.md)) | ✅ [Hugging Face](https://huggingface.co/NeuroPlato/neuroplato-mouse-sensorium2022) · [example](examples/05_mouse_sensorium2022.py) |
 | Models fine-tuned on Allen Visual Coding and Sensorium 2023 | 🔜 Planned |
 | Hosted demo | ✅ [Hugging Face](https://huggingface.co/spaces/NeuroPlato/NeuroPlato) |
 | Training code | 🗓️ After paper acceptance |
