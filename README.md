@@ -107,7 +107,7 @@ videos: six selected Sensorium 2023 test clips of five mice · Bauer25 (Bauer et
 
 <img src="assets/fig/scaling_compute.png" width="100%" alt="Validation error against training compute for four model sizes, with Pareto frontiers following power laws for all data sets and for each benchmark">
 
-<sub>Four sizes, 14.5 to 515.0 million parameters of the neural encoder · mean of 13 dataset–modality combinations: the compute frontier follows a power law with an exponent of 0.07</sub>
+<sub>Four sizes, 14.5 to 515.0 million parameters of the neural encoder · mean of 19 dataset–modality combinations: the compute frontier follows a power law with an exponent of 0.06</sub>
 
 👉 Full encoding and conversion results: [project page](https://neuroplato.github.io) · [paper](https://arxiv.org/abs/2612.24909)
 
