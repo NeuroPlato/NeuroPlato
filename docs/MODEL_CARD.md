@@ -61,14 +61,24 @@ Joint pretraining on 16 datasets (6.5 million trials, 189,000 images) for 10,000
 
 ## Evaluation
 
-Top-1 image retrieval on held-out images in individuals included in training (size L, mean of two training runs, repetitions averaged).
+Top-1 image retrieval on held-out images in individuals included in training (size L, mean of two training runs, repetitions averaged; NOD shows each image once).
 
 | Benchmark | Signal | Candidates | Chance | Top-1 |
 |:--|:--|--:|--:|--:|
 | THINGS-EEG2 | Human EEG | 200 | 0.5% | 97.4% |
+| THINGS-EEG1 | Human EEG | 200 | 0.5% | 19.2% |
+| Alljoined-1.6M | Human EEG | 200 | 0.5% | 18.5% |
+| NOD | Human EEG | 206–412 | ≤&nbsp;0.49% | 5.1% |
 | THINGS-MEG | Human MEG | 200 | 0.5% | 81.8% |
+| NOD | Human MEG | 103–412 | ≤&nbsp;0.97% | 5.4% |
+| AVS | Human MEG | 964–990 | ≤&nbsp;0.10% | 2.7% |
 | THINGS-fMRI | Human fMRI | 100 | 1.0% | 94.0% |
 | NSD | Human fMRI | 300 | 0.33% | 97.4% |
+| LAION-fMRI | Human fMRI | 881 | 0.11% | 93.1% |
+| BOLD5000 | Human fMRI | 103 | 0.97% | 43.4% |
+| CNeuroMod-THINGS | Human fMRI | 1,554 | 0.06% | 38.5% |
+| NOD | Human fMRI | 103–412 | ≤&nbsp;0.97% | 10.5% |
+| CSD | Human fMRI | 543–549 | ≤&nbsp;0.18% | 2.7% |
 | TVSD | Macaque multi-unit activity | 100 | 1.0% | 100% |
 | TVSD | Macaque LFP | 100 | 1.0% | 100% |
 | MTSD | Mouse Neuropixels spikes | 100 | 1.0% | 43.3% |

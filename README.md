@@ -64,21 +64,33 @@
   <img src="assets/fig/results_light.png" width="100%" alt="Top-1 image retrieval: EEG 97.4% (THINGS-EEG2, 1 of 200 images), MEG 81.8% (THINGS-MEG, 1 of 200), fMRI 94.0% (THINGS-fMRI, 1 of 100), macaque MUA 100% and LFP 100% (TVSD, 1 of 100), mouse spikes 43.3% (MTSD, 1 of 100) and calcium imaging 38.5% (Du et al. 2025, 1 of 500).">
 </picture>
 
-<sub>Top-1 retrieval on held-out images · individuals included in training · human and macaque: repetitions averaged · Allen Visual Coding and Sensorium 2023: fine-tuned on each dataset</sub>
+<sub>Top-1 retrieval on held-out images · individuals included in training · human and macaque: repetitions averaged (NOD: each image shown once) · Allen Visual Coding and Sensorium 2023: fine-tuned on each dataset</sub>
 
 | Benchmark | Signal | Individuals | Candidates | Chance | Top-1 |
 |:--|:--|--:|--:|--:|--:|
 | THINGS-EEG2 | Human EEG | 10 | 200 | 0.5% | **97.4%** |
+| THINGS-EEG1 | Human EEG | 40 | 200 | 0.5% | **19.2%** |
+| Alljoined-1.6M | Human EEG | 16 | 200 | 0.5% | **18.5%** |
+| NOD | Human EEG | 19 | 206–412 | ≤&nbsp;0.49% | **5.1%** |
 | THINGS-MEG | Human MEG | 4 | 200 | 0.5% | **81.8%** |
+| NOD | Human MEG | 30 | 103–412 | ≤&nbsp;0.97% | **5.4%** |
+| AVS | Human MEG | 4 | 964–990 | ≤&nbsp;0.10% | **2.7%** |
 | THINGS-fMRI | Human fMRI | 3 | 100 | 1.0% | **94.0%** |
 | NSD | Human fMRI | 4 | 300 | 0.33% | **97.4%** |
+| LAION-fMRI | Human fMRI | 4 | 881 | 0.11% | **93.1%** |
+| BOLD5000 | Human fMRI | 3 | 103 | 0.97% | **43.4%** |
+| CNeuroMod-THINGS | Human fMRI | 3 | 1,554 | 0.06% | **38.5%** |
+| NOD | Human fMRI | 29 | 103–412 | ≤&nbsp;0.97% | **10.5%** |
+| CSD | Human fMRI | 5 | 543–549 | ≤&nbsp;0.18% | **2.7%** |
 | TVSD | Macaque multi-unit activity | 2 | 100 | 1.0% | **100%** |
 | TVSD | Macaque LFP | 2 | 100 | 1.0% | **100%** |
 | MTSD | Mouse Neuropixels spikes | 9 | 100 | 1.0% | **43.3%** |
-| Allen Visual Coding | Mouse Neuropixels spikes | 24 | 19–20 | ≤ 5.3% | **52.9%** |
+| Allen Visual Coding | Mouse Neuropixels spikes | 24 | 19–20 | ≤&nbsp;5.3% | **52.9%** |
 | Sensorium 2022 | Mouse calcium imaging | 4 | 100 | 1.0% | **86.9%** |
 | Du et al. 2025 | Mouse calcium imaging | 5 | 500 | 0.2% | **38.5%** |
-| Sensorium 2023 | Mouse calcium imaging, video | 8 | 48–312 segments | ≤ 2.1% | **41.7%** |
+| Sensorium 2023 | Mouse calcium imaging, video | 8 | 48–312 segments | ≤&nbsp;2.1% | **41.7%** |
+
+<sub>AVS: Active Visual Semantics · CSD: Caption Scene Dataset · NOD: Natural Object Dataset · sources and terms: [docs/DATA.md](docs/DATA.md)</sub>
 
 **35.8%** from single EEG trials · **26.2%** for EEG participants held out from training · chance 0.5%
 
