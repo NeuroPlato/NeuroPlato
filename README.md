@@ -69,8 +69,8 @@
 | Benchmark | Signal | Individuals | Candidates | Chance | Top-1 |
 |:--|:--|--:|--:|--:|--:|
 | THINGS-EEG2 | Human EEG | 10 | 200 | 0.5% | **97.4%** |
-| THINGS-EEG1 | Human EEG | 40 | 200 | 0.5% | **19.2%** |
-| Alljoined-1.6M | Human EEG | 16 | 200 | 0.5% | **18.5%** |
+| THINGS-EEG1 | Human EEG | 40 | 200 | 0.5% | **28.1%** |
+| Alljoined-1.6M | Human EEG | 16 | 200 | 0.5% | **25.5%** |
 | NOD | Human EEG | 19 | 206–412 | ≤&nbsp;0.49% | **5.1%** |
 | THINGS-MEG | Human MEG | 4 | 200 | 0.5% | **81.8%** |
 | NOD | Human MEG | 30 | 103–412 | ≤&nbsp;0.97% | **5.4%** |

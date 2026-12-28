@@ -66,8 +66,8 @@ Top-1 image retrieval on held-out images in individuals included in training (si
 | Benchmark | Signal | Candidates | Chance | Top-1 |
 |:--|:--|--:|--:|--:|
 | THINGS-EEG2 | Human EEG | 200 | 0.5% | 97.4% |
-| THINGS-EEG1 | Human EEG | 200 | 0.5% | 19.2% |
-| Alljoined-1.6M | Human EEG | 200 | 0.5% | 18.5% |
+| THINGS-EEG1 | Human EEG | 200 | 0.5% | 28.1% |
+| Alljoined-1.6M | Human EEG | 200 | 0.5% | 25.5% |
 | NOD | Human EEG | 206–412 | ≤&nbsp;0.49% | 5.1% |
 | THINGS-MEG | Human MEG | 200 | 0.5% | 81.8% |
 | NOD | Human MEG | 103–412 | ≤&nbsp;0.97% | 5.4% |
