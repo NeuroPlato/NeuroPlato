@@ -121,9 +121,9 @@ The models are trained on 16 datasets, counting THINGS-MEG and THINGS-fMRI separ
 | [LAION-fMRI](https://laion-fmri.hebartlab.com/faq.html) | fMRI | CC0 for fMRI and derivatives. Stimuli are subject to a separate data use agreement and are excluded. |
 | [BOLD5000](https://bold5000-dataset.github.io/website/terms.html) | fMRI | CC0 for fMRI. Images and original annotations have separate terms. |
 | [Natural Object Dataset](https://openneuro.org/datasets/ds004496) | fMRI, MEG ([ds005810](https://openneuro.org/datasets/ds005810)) and EEG ([ds005811](https://openneuro.org/datasets/ds005811)) | Access and terms on the OpenNeuro pages. |
-| [Du et al., 2025](https://doi.org/10.25378/janelia.28797638.v2) | Mouse two-photon calcium imaging | Access and terms on the Janelia Figshare page. Not redistributed. |
+| [Du et al., 2025](https://doi.org/10.25378/janelia.28797638.v2) | Mouse two-photon calcium imaging | Access and terms on the Janelia Figshare page. Also used by the [fine-tuned mouse decoder](MODEL_CARD_MOUSE.md) and its example; not redistributed. |
 | Mouse THINGS Spiking Dataset (MTSD) | Mouse Neuropixels spikes | Recorded for this study. Contact the corresponding authors. |
-| [Sensorium 2022](https://gin.g-node.org/cajal/Sensorium2022) | Mouse two-photon calcium imaging | Used in joint pretraining and by the mouse calcium decoder and its example; not redistributed. Obtain the data from the original source under its terms. [Willeke et al., 2022](https://arxiv.org/abs/2206.08666) |
+| [Sensorium 2022](https://gin.g-node.org/cajal/Sensorium2022) | Mouse two-photon calcium imaging | Used in joint pretraining and by the [fine-tuned mouse decoder](MODEL_CARD_MOUSE.md) and its example; not redistributed. Obtain the data from the original source under its terms. [Willeke et al., 2022](https://arxiv.org/abs/2206.08666) |
 | [Caption Scene Dataset](https://github.com/lishurui0612/caption_scene_dataset) | fMRI | Access the data through the linked Science Data Bank record. The companion repository uses CC BY-NC-ND 4.0. Confirm the terms of the data files separately. |
 
 ### Illustrations and attribution

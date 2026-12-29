@@ -17,6 +17,10 @@ entry (262,144 rows each). Those tables belong to individual training recordings
 The spike output of the generation head is trained after joint pretraining with everything else frozen. ``--spike-output``
 names the checkpoint of that run; its generation head must equal the one of the main checkpoint in every other tensor.
 
+Decoders fine-tuned to one animal (``neuroplato-mouse-finetuned``) were trained without the generation head: their checkpoint
+has none, ``generation_head`` is absent from their config.json, and the fMRI participants' linear paths (unchanged by the
+fine-tuning, distributed with neuroplato-base) are not written again.
+
     python scripts/convert_research_checkpoint.py path/to/model.pt OUT [--name RUN] [--model-name NAME] [--spike-output model.pt]
 """
 
@@ -39,6 +43,7 @@ run, out = opt.name or Path(opt.checkpoint).parent.name, Path(opt.out)
 out.mkdir(parents=True, exist_ok=True)
 ck = torch.load(opt.checkpoint, map_location="cpu", mmap=True, weights_only=False)
 a = ck["args"]
+GEN = bool(ck.get("gen"))  # False: a fine-tuned decoder, trained without the generation head
 SPK = "spk" if "patch.spk.weight" in ck["tok"] else None
 SERIES = ["eeg", "meg", "mua", "lfp"] + ([SPK] if SPK else [])
 CAL = "cal" if any(k.startswith("u_patch.cal.") for k in ck["tok"]) else None
@@ -58,7 +63,7 @@ assert (
     and a["fmri_patches"]
     and not a["fmri_hybrid"]
     and a["fmri_norm"] == "trial"
-    and a["gen_time"] == "film"
+    and (a["gen_time"] == "film" or not ck.get("gen"))
     and not a["gen_subj"]
 )
 assert (
@@ -250,7 +255,8 @@ put("subject_out.weight", ck["fsub_out"]["weight"])
 for k, v in ck["zt"].items():
     cur = "zt." + k
     put("image_tower." + k, v)
-gen, gen_new = dict(ck["gen"]), {}
+gen, gen_new = dict(ck.get("gen") or {}), {}
+assert GEN or not opt.spike_output
 if opt.spike_output:  # the same head plus the output layer and the type row of the spikes (last row of the type table)
     assert SPK, "the main checkpoint has no spike entry"
     g2 = torch.load(opt.spike_output, map_location="cpu", mmap=True, weights_only=False)["gen"]
@@ -272,7 +278,8 @@ for part, why in (("model", "model (backbone not in the forward path: --no-backb
 if "mscale" in ck:
     drop("mscale (per-group offsets of the training temperature)", ck["mscale"], "mscale")
 for k, v in ck["fsub"].items():
-    KEYS["fsub." + k] = dict(released=f"subject_paths_all/{k.rsplit('.', 1)[0]}.safetensors", shape=list(v.shape))
+    KEYS["fsub." + k] = dict(released=f"subject_paths_all/{k.rsplit('.', 1)[0]}.safetensors", shape=list(v.shape)) if GEN else dict(
+        left_out="fsub (linear paths of fMRI participants: distributed with neuroplato-base)", shape=list(v.shape))
 # every tensor of the checkpoint is accounted for
 ALL = {f"{part}.{k}" if k else part for part, x in ck.items() if part != "args" for k, v in (x.items() if isinstance(x, dict) else [("", x)]) if torch.is_tensor(v)}
 missing = sorted(ALL - set(KEYS))
@@ -283,7 +290,7 @@ de, dt, d = a["tok_de"], ck["tok"]["patch.eeg.weight"].shape[0], a["tok_dim"]
 gen_types = ["eeg", "meg", "mua", "lfp", "fmri"] + (
     [CAL] if CAL else []
 ) + (["spk"] if opt.spike_output else [])  # order of the type table
-assert gen["sig_type.weight"].shape[0] == len(gen_types)
+assert not GEN or gen["sig_type.weight"].shape[0] == len(gen_types)
 samples = dict(eeg=25, meg=20, mua=20, lfp=15, fmri=1, cal=1, spk=2)
 score = dict(eeg=5, meg=4, mua=10, lfp=5, fmri=1, cal=1, spk=1)
 rate = dict(eeg=250.0, meg=200.0, mua=1000.0, lfp=500.0, spk=100.0, cal=10.0)
@@ -357,8 +364,11 @@ cfg = dict(
     )
     | ({"spike_output": Path(opt.spike_output).parent.name} if opt.spike_output else {}),
 )
+if not GEN:
+    del cfg["generation_head"]
+    cfg["training_run"]["fine_tuned_from"] = a["init_from"]
 assert len(xb) == a["xm_layers"]
-for m in gen_types:
+for m in gen_types if GEN else []:
     assert gen[f"out.{m}.weight"].shape[0] == a["gen_rank"] * samples[m], m
 n = lambda pre: sum(v.numel() for k, v in new.items() if k.startswith(pre))
 BUF = lambda k: (
@@ -369,7 +379,7 @@ cfg["parameters"] = sum(v.numel() for k, v in new.items() if not BUF(k))
 save_file(new, str(out / "model.safetensors"), metadata=dict(format="pt", model=model_name, run=run))
 sp = out / "subject_paths_all"
 sp.mkdir(exist_ok=True)
-for k, v in ck["fsub"].items():
+for k, v in ck["fsub"].items() if GEN else []:
     save_file({"weight": v.detach().clone().float().contiguous()}, str(sp / (k.rsplit(".", 1)[0] + ".safetensors")))
 rep = dict(
     run=run,
@@ -377,7 +387,7 @@ rep = dict(
         p: n(p) for p in ("tokenizer.", "head.", "fusion.", "subject_out.", "image_tower.", "generation_head.")
     },
     total=cfg["parameters"],
-    subject_paths={k.rsplit(".", 1)[0]: v.numel() for k, v in ck["fsub"].items()},
+    subject_paths={k.rsplit(".", 1)[0]: v.numel() for k, v in ck["fsub"].items()} if GEN else {},
     left_out=dict(dropped),
     encoder_parameters=sum(v.numel() for k, v in new.items() if k.startswith("tokenizer.") and not BUF(k)),
     spike_output=gen_new,

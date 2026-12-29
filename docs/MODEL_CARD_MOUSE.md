@@ -1,123 +1,111 @@
----
-tags:
-  - neuroscience
-  - calcium-imaging
-  - mouse
-  - brain-decoding
-license: other
-license_name: mitnc-1.0
-license_link: LICENSE
----
-
 <div align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../assets/neuroplato-wordmark-dark.svg">
-    <img alt="NeuroPlato" src="../assets/neuroplato-wordmark.svg" width="440">
-  </picture>
+  <img src="https://neuroplato.github.io/assets/logo/neuroplato-logo.svg" alt="NeuroPlato" width="360">
 
-  <h3>Mouse calcium decoder · Sensorium 2022</h3>
+  <h3>Fine-tuned mouse decoders · MTSD · Sensorium 2022 · Du et al. 2025</h3>
 
   <p>
     <a href="https://arxiv.org/abs/2612.24909"><img alt="arXiv 2612.24909" src="https://img.shields.io/badge/arXiv-2612.24909-b31b1b?style=for-the-badge"></a>
     <a href="https://neuroplato.github.io"><img alt="Project page" src="https://img.shields.io/badge/Project-Page-2a78d6?style=for-the-badge"></a>
-    <a href="https://huggingface.co/NeuroPlato/neuroplato-mouse-sensorium2022"><img alt="Weights on Hugging Face" src="https://img.shields.io/badge/%F0%9F%A4%97_Weights-mouse--sensorium2022-ffcc4d?style=for-the-badge"></a>
-    <a href="https://huggingface.co/NeuroPlato/neuroplato-mouse-sensorium2022/blob/main/LICENSE"><img alt="License MITNC-1.0" src="https://img.shields.io/badge/License-MITNC--1.0-c0392b?style=for-the-badge"></a>
+    <a href="https://github.com/NeuroPlato/NeuroPlato"><img alt="Code on GitHub" src="https://img.shields.io/badge/GitHub-Code-181717?style=for-the-badge&logo=github"></a>
+    <a href="https://huggingface.co/NeuroPlato/neuroplato-mouse-finetuned/blob/main/LICENSE"><img alt="License MITNC-1.0" src="https://img.shields.io/badge/License-MITNC--1.0-c0392b?style=for-the-badge"></a>
   </p>
 </div>
 
-Which image is this mouse looking at? This model reads the activity of thousands of neurons in mouse primary visual cortex (two-photon calcium imaging) and picks the seen image out of 100 candidates. It is the NeuroPlato decoder behind the Sensorium 2022 result in Fig. 5 of [arXiv v1](https://arxiv.org/abs/2612.24909v1). arXiv v2 uses a different decoder, which reaches 86.9%.
+Which image is this mouse looking at? These three models read the visual cortex of a mouse, from Neuropixels spikes or two-photon calcium imaging, and pick the seen image out of 100 or 500 candidates. Each was fine-tuned from [NeuroPlato](https://huggingface.co/NeuroPlato/neuroplato-base) on the training images of one mouse that joint pretraining had left out. They are the fully fine-tuned models of Fig. 5e in the [paper](https://arxiv.org/abs/2612.24909).
 
 <table>
 <tr>
-<td align="center" width="33%"><h2>92.2%</h2>top-1 among 100 test images<br><sub>chance 1%</sub></td>
-<td align="center" width="33%"><h2>99.0%</h2>top-5 among 100 test images<br><sub>chance 5%</sub></td>
-<td align="center" width="33%"><h2>65.0%</h2>from a single presentation<br><sub>chance 1%</sub></td>
+<td align="center" width="33%"><h2>97.0%</h2>Sensorium 2022<br><sub>calcium imaging · 1 of 100 images · chance 1%</sub></td>
+<td align="center" width="33%"><h2>92.8%</h2>Du et al. 2025<br><sub>calcium imaging · 1 of 500 images · chance 0.2%</sub></td>
+<td align="center" width="33%"><h2>66.9%</h2>MTSD<br><sub>Neuropixels spikes · 1 of 100 images · chance 1%</sub></td>
 </tr>
 </table>
 
-## Results
+## Models
 
-Top-1 identification among the 100 images of the official Sensorium 2022 test set. Each test image is shown 9–10 times; the responses to its presentations are averaged ("averaged") or used one at a time ("single trial").
+| Folder | Dataset | Signal | Held-out mouse | Training images | Test images | Top-1 | Top-5 | Top-1, single trial |
+|:--|:--|:--|:--|--:|--:|--:|--:|--:|
+| `Sens22/` | Sensorium 2022 | Two-photon calcium imaging | 23964, 8,098 neurons | 2,793 | 100 | **97.0%** | 100.0% | 67.4% |
+| `Du25/` | Du et al. 2025 | Two-photon calcium imaging | FX20, 2,746 neurons | 33,097 | 500 | **92.8%** | 99.2% | 61.9% |
+| `MTSD/` | Mouse THINGS Spiking Dataset | Neuropixels spikes | One mouse, 16 recordings | 1,760 | 100 | **66.9%** | 94.1% | 21.1% |
 
-### Against baselines (mean of the 4 mice)
+<sub>Top-1 and top-5: responses averaged over the repetitions of each test image. Single trial: one presentation at a time. MTSD: mean of the 16 recordings, from two visual areas on eight days; training images per recording.</sub>
 
-**Decoders.** Each method maps the neural responses of a mouse into a space shared with images and picks the closest of the 100 test images.
+## Against other methods
 
-| Method | Top-1, averaged | Top-1, single trial |
-|:--|--:|--:|
-| **NeuroPlato (this model)** | **92.2%** | **65.0%** |
-| Ridge regression → NeuroPlato image features | 85.0% | 53.7% |
-| Contrastive MLP decoder → NeuroPlato image features | 79.4% | 43.9% |
-| Ridge regression → AlexNet conv3 | 69.8% | 49.0% |
-| Ridge regression → CORnet-S V1 | 56.8% | 38.6% |
-| Ridge regression → ResNet-50 layer 3 | 37.0% | 21.8% |
-| POYO+ architecture, trained from scratch | 19.1% | 30.3% |
-| Ridge regression → CLIP ViT-H/14 embedding | 7.3% | 5.9% |
-| Chance | 1.0% | 1.0% |
+Top-1 on the same mouse, with the same training and test images.
 
-<sub>All rows use the same training images and responses and the same 100-image test. Ridge rows are fitted per mouse; the contrastive MLP and POYO+ rows share one network across the 4 mice (mean of 3 seeds). Pretrained POYO+ weights are not public, so its architecture is trained here on these recordings.</sub>
+| Method | Sens22, averaged | Sens22, single | Du25, averaged | Du25, single | MTSD, averaged | MTSD, single |
+|:--|--:|--:|--:|--:|--:|--:|
+| **NeuroPlato (fine-tuned)**, this repository | **97.0%** | **67.4%** | 92.8% | **61.9%** | 66.9% | **21.1%** |
+| NeuroPlato (read-in only) | 92.0% | 62.9% | 86.2% | 53.3% | 46.8% | 12.8% |
+| From scratch | 93.0% | 65.7% | **94.2%** | 59.8% | **67.5%** | 20.4% |
+| Ridge (NeuroPlato) | 92.0% | 65.8% | 67.2% | 38.3% | 29.5% | 10.2% |
+| Chance | 1.0% | 1.0% | 0.2% | 0.2% | 1.0% | 1.0% |
 
-**Encoding models (a different setting).** A Sensorium-style encoding model is trained for each mouse to predict its neural responses from an image. Each test response is assigned to the candidate image whose predicted response correlates best with it. This reaches **99.0%** averaged and **82.3%** single trial on the same test, ahead of every decoder above. It needs a trained encoder for each mouse and can only rank a fixed set of candidate images; it gives no embedding of the brain activity.
-
-<sub>OmniMouse is not listed for Sensorium 2022 because its pretraining data include the Sensorium 2022 test responses. On a calcium dataset outside its pretraining data (MTSD, 100 images), a decoder on the frozen OmniMouse core reaches 32.4% top-1, against 42.6% for a NeuroPlato decoder trained on MTSD (not this checkpoint).</sub>
-
-### Per mouse
-
-| Mouse (recording) | NeuroPlato top-1 | top-5 | single trial | Ridge top-1 |
-|:--|--:|--:|--:|--:|
-| 21067-10-18 | **87%** | 99% | **57.9%** | 72% |
-| 22846-10-16 | 91% | 99% | **64.6%** | **92%** |
-| 23343-5-17 | **95%** | 99% | **60.9%** | 90% |
-| 23656-14-22 | **96%** | 99% | **76.7%** | 86% |
-| **Mean** | **92.2%** | **99.0%** | **65.0%** | 85.0% |
-
-<sub>Ridge: ridge regression → NeuroPlato image features, the strongest decoder baseline above. Three training runs with different seeds give 92.2%, 91.5% and 93.5%; this checkpoint is the first.</sub>
-
-**A new mouse.** The model also reads a fifth recording (mouse 23964) that it never saw in training, with no weight update: **59%** top-1 (single trial 28.6%). A ridge regression fitted on that mouse's own training data reaches 85%, so for a new animal, fitting a decoder on its own data is still the better choice.
+<sub>Read-in only: adaptation of the input mapping, all other weights fixed. From scratch: the same architecture trained on this mouse from random initialization. Ridge (NeuroPlato): ridge regression from the responses to NeuroPlato image embeddings.</sub>
 
 ## Quickstart
 
+Reproduce the Sensorium 2022 and Du et al. 2025 results from the public recordings:
+
 ```bash
 git clone https://github.com/NeuroPlato/NeuroPlato.git && cd NeuroPlato
-python -m pip install ".[vision]"
-python examples/05_mouse_sensorium2022.py --data /path/to/Sensorium2022
+python -m pip install ".[vision]" scipy
+python examples/05_mouse_finetuned.py Sens22 --data /path/to/Sensorium2022
+python examples/05_mouse_finetuned.py Du25 --data /path/to/du2025
 ```
 
-The script downloads these weights, reads the five official recordings (`static*-GrayImageNet-*.zip` from [Sensorium 2022](https://gin.g-node.org/cajal/Sensorium2022)) and prints the table above: 87 / 91 / 95 / 96, mean 92.25%. In Python:
+<sub>The script reads the original files, computes the image features and prints the scores. On a CPU, in float32, it gives 97.0% and 93.2% top-1 (single trial 68.0% and 61.5%); the paper evaluates in mixed precision on a GPU.</sub>
+
+| Model | Files | Source |
+|:--|:--|:--|
+| `Sens22` | `static23964-4-22-GrayImageNet-94c6ff995dac583098847cfecd43e7b6.zip` | [Sensorium 2022](https://gin.g-node.org/cajal/Sensorium2022) |
+| `Du25` | `FX20_nat60k_2023_09_29.npz`, `nat60k_text16.mat` | [Janelia Figshare](https://doi.org/10.25378/janelia.28797638.v2) |
+
+In Python:
 
 ```python
-import torch
-from neuroplato.calcium import MouseCalciumDecoder, identify
+import neuroplato as npl
+from neuroplato.calcium import static_input
 
-model = MouseCalciumDecoder.from_pretrained(device="cuda")  # this repository
-x = model.standardize("21067-10-18", responses, groups)      # presentations x neurons -> images x neurons
-z = model.embed("21067-10-18", x)                            # brain -> images x 1024
-g = model.embed_image(grids)                                 # image -> images x 1024
-correct = identify(z, g) == torch.arange(len(g))
+model = npl.NeuroPlato.from_pretrained("NeuroPlato/neuroplato-mouse-finetuned", size="Sens22", device="cuda")
+source = model.source("sens22/mouse-23964")                   # Du25: "du25/mouse-FX20"
+signal, valid = static_input(responses, source, groups)       # presentations x neurons -> images x neurons x 10 bins
+z = model.embed_brain(signal, source, valid=valid)            # brain -> images x 1024
+g = model.embed_image(grids, source.group)                    # image -> images x 1024
 ```
+
+MTSD was recorded for the paper. Its recordings and unit descriptions are available from the corresponding authors; [docs/DATA.md](https://github.com/NeuroPlato/NeuroPlato/blob/main/docs/DATA.md) describes the spike input.
 
 ## Files
 
 | File | Size | Content |
 |:--|--:|:--|
-| `model.safetensors` | 307 MB | 76.6M values: decoder, one card per recording (neuron weights and normalization), image side |
-| `config.json` | 1 KB | Architecture and the five recordings |
+| `Sens22/`, `Du25/`, `MTSD/` `model.safetensors` | 1.08 GB each | Fine-tuned weights, 269.1M parameters |
+| `config.json` in each folder | 2 KB | Architecture |
+| `Sens22/unit_tables/`, `Du25/unit_tables/` | 29 MB, 10 MB | Learned weights of the individual neurons |
+| `sources/` | 4 MB | Neuron positions, tuning fingerprints and response statistics of the two public recordings |
+| `SHA256SUMS` | 1 KB | Checksums |
 
 The frozen image encoder (OpenCLIP ViT-H/14 of [IP-Adapter](https://huggingface.co/h94/IP-Adapter/tree/main/models/image_encoder)) is downloaded on first use.
 
 <details>
-<summary><b>Scope and limits</b></summary>
+<summary><b>Training and scope</b></summary>
 
-- Reads the five Sensorium 2022 recordings above, in their official neuron order. Other recordings would need their own neuron weights, which this release cannot compute.
-- Identifies images within a known set of candidates; it does not reconstruct images.
-- Fine-tuned from an earlier NeuroPlato base model on the training images of the four mice above. Its embeddings cannot be compared with those of [`neuroplato-base`](https://huggingface.co/NeuroPlato/neuroplato-base).
+- **Fine-tuning.** All weights of the neural encoder were trained; the image projection head stayed frozen. The learning rate was constant after a 500-step warm-up and reduced when validation accuracy stopped improving. The checkpoint with the best validation accuracy was kept.
+- **Decoding only.** The models were fine-tuned without the detokenizer. To predict or convert responses, use [`neuroplato-base`](https://huggingface.co/NeuroPlato/neuroplato-base).
+- **One mouse each.** Each model fits the neurons of its own mouse. For other animals, start from `neuroplato-base`.
+- **Candidates.** The scores are identification among the test images of the dataset.
 - For research on mouse vision only; not validated for any clinical or individual use.
+
+**Earlier version.** The Sensorium 2022 decoder of arXiv v1 is kept under the tag [`v1`](https://huggingface.co/NeuroPlato/neuroplato-mouse-finetuned/tree/v1) and runs with the code of the same [tag](https://github.com/NeuroPlato/NeuroPlato/tree/v1): `MouseCalciumDecoder.from_pretrained(revision="v1")`.
 
 </details>
 
 ## License and citation
 
-Code: [MIT + NO CLAUDE (MITNC-1.0)](../LICENSE). Weights: [MIT + NO CLAUDE License (MITNC-1.0)](https://huggingface.co/NeuroPlato/neuroplato-mouse-sensorium2022/blob/main/LICENSE). The Sensorium 2022 data are not redistributed; obtain them from the [original source](https://gin.g-node.org/cajal/Sensorium2022) under its terms.
+Weights and code: [MIT + NO CLAUDE License (MITNC-1.0)](https://huggingface.co/NeuroPlato/neuroplato-mouse-finetuned/blob/main/LICENSE). The recordings are not redistributed; obtain them from their sources under their own terms.
 
 ```bibtex
 @article{neuroplato,
@@ -134,4 +122,3 @@ Code: [MIT + NO CLAUDE (MITNC-1.0)](../LICENSE). Weights: [MIT + NO CLAUDE Licen
   journal = {arXiv preprint arXiv:2206.08666},
   year    = {2022}
 }
-```

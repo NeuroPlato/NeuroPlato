@@ -42,8 +42,8 @@ class NeuroPlato(nn.Module):
         self.subject_out = nn.Linear(config["subject_path"]["dim"], t["patches"] * t["readout_queries"] * t["dim"], bias=False)
         it = config["image_tower"]
         self.image_tower = ImageTower(it["layers"], E, it["groups"], it["heads"])
-        g = config["generation_head"]
-        self.generation_head = GenerationHead(E, t["sensor_dim"], g["dim"], g["rank"], g["depth"], t["patches"], g["samples"], t["sampling_rate"])
+        g = config.get("generation_head")  # absent: a fine-tuned decoder (neuroplato-mouse-finetuned)
+        self.generation_head = GenerationHead(E, t["sensor_dim"], g["dim"], g["rank"], g["depth"], t["patches"], g["samples"], t["sampling_rate"]) if g else None
         self.fusion = Fusion(t["dim"], E, config["fusion"]) if "fusion" in config else None
         self.register_buffer("logit_scale", torch.zeros(()))
         self._repo: str | None = None
@@ -56,8 +56,9 @@ class NeuroPlato(nn.Module):
                         size: str | None = None) -> "NeuroPlato":
         """Load the weights from an explicit Hub repository or local folder (see README).
 
-        size  for a repository that holds several model sizes: the folder of another one, e.g. ``"XL"``, ``"M"`` or ``"S"``
-              (default: the model at the root of the repository). Source cards are shared by all sizes.
+        size  for a repository that holds several models: the folder of the one to load, e.g. ``"XL"``, ``"M"`` or ``"S"`` of
+              neuroplato-base (default: the model at the root of the repository) or ``"Sens22"`` of
+              neuroplato-mouse-finetuned. Source cards are shared by all of them.
         """
         from safetensors.torch import load_file
 
@@ -76,7 +77,8 @@ class NeuroPlato(nn.Module):
     def num_parameters(self) -> dict[str, int]:
         n = lambda m: sum(p.numel() for p in m.parameters())
         return {"tokenizer + shared Transformer": n(self.tokenizer), "read-out": n(self.head), "image tower": n(self.image_tower),
-                "generation head": n(self.generation_head), "subject path (shared part)": n(self.subject_out)} | (
+                "subject path (shared part)": n(self.subject_out)} | (
+                    {"generation head": n(self.generation_head)} if self.generation_head is not None else {}) | (
                     {"cross-view fusion": n(self.fusion)} if self.fusion is not None else {})
 
     def source(self, name: str) -> Source:
@@ -199,6 +201,8 @@ class NeuroPlato(nn.Module):
         The prediction is in the model's own units per sensor (trial-normalised signal); compare it with measurements
         by correlation across images, as in the paper.
         """
+        if self.generation_head is None:
+            raise ValueError("this model is a decoder: it has no generation head (use neuroplato-base to predict recordings)")
         if target.signal_type not in self.generation_head.samples:
             raise ValueError(f"{target.name}: this model does not predict {target.signal_type!r} recordings")
         samples = samples or self.default_samples(target.signal_type)

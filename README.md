@@ -141,6 +141,8 @@ One model in four sizes. Every size reads all seven signals and runs decoding, e
 
 <sub>Parameters: without the frozen image encoder, the per-subject fMRI projections and the per-neuron calcium tables · XL does not predict mouse spikes · weights under the MIT + NO CLAUDE License (MITNC-1.0)</sub>
 
+**Fine-tuned mouse decoders.** Three models for held-out mice of MTSD, Sensorium 2022 and Du et al. 2025: [🤗&nbsp;neuroplato-mouse-finetuned](https://huggingface.co/NeuroPlato/neuroplato-mouse-finetuned) · `from_pretrained("NeuroPlato/neuroplato-mouse-finetuned", size="Sens22")` · [model card](docs/MODEL_CARD_MOUSE.md) · [example](examples/05_mouse_finetuned.py)
+
 ## Quickstart
 
 ### Installation
@@ -215,11 +217,12 @@ neuroplato demo
 | Inference package, command line, [examples](examples/), tests | ✅ Available |
 | Offline replay and local demo | ✅ Available |
 | Model weights | ✅ [Hugging Face](https://huggingface.co/NeuroPlato/neuroplato-base) ([model zoo](#model-zoo)) |
+| Decoders fine-tuned on MTSD, Sensorium 2022 and Du et al. 2025 | ✅ [Hugging Face](https://huggingface.co/NeuroPlato/neuroplato-mouse-finetuned) ([model card](docs/MODEL_CARD_MOUSE.md)) |
 | Models fine-tuned on Allen Visual Coding and Sensorium 2023 | 🔜 Planned |
 | Hosted demo | ✅ [Hugging Face](https://huggingface.co/spaces/NeuroPlato/NeuroPlato) |
 | Training code | 🗓️ After paper acceptance |
 
-<sub>Image and video reconstruction and the fine-tuned mouse models are described in the paper and are not part of this package yet.</sub>
+<sub>Image and video reconstruction are described in the paper and are not part of this package yet.</sub>
 
 <details>
 <summary><b>Tests and troubleshooting</b></summary>
