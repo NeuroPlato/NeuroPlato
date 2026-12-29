@@ -17,9 +17,9 @@ entry (262,144 rows each). Those tables belong to individual training recordings
 The spike output of the generation head is trained after joint pretraining with everything else frozen. ``--spike-output``
 names the checkpoint of that run; its generation head must equal the one of the main checkpoint in every other tensor.
 
-Decoders fine-tuned to one animal (``neuroplato-mouse-finetuned``) were trained without the generation head: their checkpoint
-has none, ``generation_head`` is absent from their config.json, and the fMRI participants' linear paths (unchanged by the
-fine-tuning, distributed with neuroplato-base) are not written again.
+Fine-tuned decoders (``neuroplato-mouse-finetuned``) were trained without the generation head: their checkpoint has none or
+carries the unchanged head of the base model (``--decoder`` leaves it out). ``generation_head`` is absent from their config.json,
+and the fMRI participants' linear paths (unchanged by the fine-tuning, distributed with neuroplato-base) are not written again.
 
     python scripts/convert_research_checkpoint.py path/to/model.pt OUT [--name RUN] [--model-name NAME] [--spike-output model.pt]
 """
@@ -38,12 +38,13 @@ ap.add_argument("out")
 ap.add_argument("--name", default=None, help="training run name (default: the checkpoint folder)")
 ap.add_argument("--model-name", default=None, help="name written to config.json")
 ap.add_argument("--spike-output", default=None, help="checkpoint of the run that trained the spike output")
+ap.add_argument("--decoder", action="store_true", help="leave the generation head out (a fine-tuned decoder that carries the unchanged head of its base)")
 opt = ap.parse_args()
 run, out = opt.name or Path(opt.checkpoint).parent.name, Path(opt.out)
 out.mkdir(parents=True, exist_ok=True)
 ck = torch.load(opt.checkpoint, map_location="cpu", mmap=True, weights_only=False)
 a = ck["args"]
-GEN = bool(ck.get("gen"))  # False: a fine-tuned decoder, trained without the generation head
+GEN = bool(ck.get("gen")) and not opt.decoder  # False: a fine-tuned decoder, trained without the generation head
 SPK = "spk" if "patch.spk.weight" in ck["tok"] else None
 SERIES = ["eeg", "meg", "mua", "lfp"] + ([SPK] if SPK else [])
 CAL = "cal" if any(k.startswith("u_patch.cal.") for k in ck["tok"]) else None
@@ -63,7 +64,7 @@ assert (
     and a["fmri_patches"]
     and not a["fmri_hybrid"]
     and a["fmri_norm"] == "trial"
-    and (a["gen_time"] == "film" or not ck.get("gen"))
+    and (a["gen_time"] == "film" or not GEN)
     and not a["gen_subj"]
 )
 assert (
@@ -255,7 +256,7 @@ put("subject_out.weight", ck["fsub_out"]["weight"])
 for k, v in ck["zt"].items():
     cur = "zt." + k
     put("image_tower." + k, v)
-gen, gen_new = dict(ck.get("gen") or {}), {}
+gen, gen_new = dict(ck["gen"]) if GEN else {}, {}
 assert GEN or not opt.spike_output
 if opt.spike_output:  # the same head plus the output layer and the type row of the spikes (last row of the type table)
     assert SPK, "the main checkpoint has no spike entry"
@@ -280,6 +281,9 @@ if "mscale" in ck:
 for k, v in ck["fsub"].items():
     KEYS["fsub." + k] = dict(released=f"subject_paths_all/{k.rsplit('.', 1)[0]}.safetensors", shape=list(v.shape)) if GEN else dict(
         left_out="fsub (linear paths of fMRI participants: distributed with neuroplato-base)", shape=list(v.shape))
+if ck.get("gen") and not GEN:
+    for k, v in ck["gen"].items():
+        drop("gen (generation head, unchanged from the base model: use neuroplato-base)", v, f"gen.{k}")
 # every tensor of the checkpoint is accounted for
 ALL = {f"{part}.{k}" if k else part for part, x in ck.items() if part != "args" for k, v in (x.items() if isinstance(x, dict) else [("", x)]) if torch.is_tensor(v)}
 missing = sorted(ALL - set(KEYS))

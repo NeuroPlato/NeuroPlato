@@ -7,7 +7,8 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Added
 - Size XL (587.1 million released parameters) in `NeuroPlato/neuroplato-base`: `from_pretrained(size="XL")` and `neuroplato --size XL`. It decodes mouse spikes but does not predict them (no spike output layer).
 - Decoders fine-tuned on one held-out mouse each of MTSD, Sensorium 2022 and Du et al. 2025 (`NeuroPlato/neuroplato-mouse-finetuned`, sizes `MTSD`, `Sens22` and `Du25`); `examples/05_mouse_finetuned.py` reproduces the Sensorium 2022 and Du et al. 2025 results of Fig. 5e in arXiv v2 from the public recordings; model card `docs/MODEL_CARD_MOUSE.md`.
-- `neuroplato.calcium.static_input` turns the responses of a static-image calcium recording into model input.
+- Decoders fine-tuned on Allen Visual Coding (sizes `AllenVC/fold0` to `AllenVC/fold5`) and Sensorium 2023 (`Sens23`) in the same repository; `examples/06_mouse_datasets.py` reproduces their results of Fig. 5d from the original files.
+- Input functions for mouse recordings: `neuroplato.calcium.static_input` (static images), `neuroplato.calcium.video_input` (video segments) and `neuroplato.spikes.count_input` (spike counts).
 - Models without a generation head load as decoders.
 
 ### Removed

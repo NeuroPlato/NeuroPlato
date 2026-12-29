@@ -142,7 +142,7 @@ This model supports research on visual responses to controlled stimuli. Use reco
 - **Predicted mouse spikes.** On validation images, the predictions correlate with the recorded responses at a mean Pearson *r* of 0.045 (L), 0.046 (M) and 0.044 (S) per unit across the 126 training recordings. XL decodes mouse spikes but does not predict them: it has no spike output layer.
 - **Response scale.** Predictions are in normalised units. Evaluate correlations across images.
 - **Calcium batches.** Pass trials of one recording set-up with the same response window in one call: the response window is read from all trials passed together.
-- **Scope.** Image and video reconstruction and the models fine-tuned on Allen Visual Coding and Sensorium 2023 are not part of the weights repository.
+- **Scope.** Image and video reconstruction are not part of the weights repository. The decoders fine-tuned on mouse recordings are in [`neuroplato-mouse-finetuned`](https://huggingface.co/NeuroPlato/neuroplato-mouse-finetuned).
 
 ## License and credit
 

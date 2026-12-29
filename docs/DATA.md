@@ -124,6 +124,8 @@ The models are trained on 16 datasets, counting THINGS-MEG and THINGS-fMRI separ
 | [Du et al., 2025](https://doi.org/10.25378/janelia.28797638.v2) | Mouse two-photon calcium imaging | Access and terms on the Janelia Figshare page. Also used by the [fine-tuned mouse decoder](MODEL_CARD_MOUSE.md) and its example; not redistributed. |
 | Mouse THINGS Spiking Dataset (MTSD) | Mouse Neuropixels spikes | Recorded for this study. Contact the corresponding authors. |
 | [Sensorium 2022](https://gin.g-node.org/cajal/Sensorium2022) | Mouse two-photon calcium imaging | Used in joint pretraining and by the [fine-tuned mouse decoder](MODEL_CARD_MOUSE.md) and its example; not redistributed. Obtain the data from the original source under its terms. [Willeke et al., 2022](https://arxiv.org/abs/2206.08666) |
+| [Allen Visual Coding – Neuropixels](https://allensdk.readthedocs.io/en/latest/visual_coding_neuropixels.html) | Mouse Neuropixels spikes | Allen Institute Terms of Use. Used by the [fine-tuned mouse decoders](MODEL_CARD_MOUSE.md) and their example; not redistributed. [Siegle et al., 2021](https://doi.org/10.1038/s41586-020-03171-x) |
+| [Sensorium 2023](https://gin.g-node.org/pollytur/sensorium_2023_dataset) | Mouse two-photon calcium imaging, video | CC BY-NC-ND 4.0. Used by the [fine-tuned mouse decoders](MODEL_CARD_MOUSE.md) and their example; not redistributed. [Turishcheva et al., 2023](https://arxiv.org/abs/2305.19654) |
 | [Caption Scene Dataset](https://github.com/lishurui0612/caption_scene_dataset) | fMRI | Access the data through the linked Science Data Bank record. The companion repository uses CC BY-NC-ND 4.0. Confirm the terms of the data files separately. |
 
 ### Illustrations and attribution

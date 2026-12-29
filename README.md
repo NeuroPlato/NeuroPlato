@@ -141,7 +141,7 @@ One model in four sizes. Every size reads all seven signals and runs decoding, e
 
 <sub>Parameters: without the frozen image encoder, the per-subject fMRI projections and the per-neuron calcium tables · XL does not predict mouse spikes · weights under the MIT + NO CLAUDE License (MITNC-1.0)</sub>
 
-**Fine-tuned mouse decoders.** Three models for held-out mice of MTSD, Sensorium 2022 and Du et al. 2025: [🤗&nbsp;neuroplato-mouse-finetuned](https://huggingface.co/NeuroPlato/neuroplato-mouse-finetuned) · `from_pretrained("NeuroPlato/neuroplato-mouse-finetuned", size="Sens22")` · [model card](docs/MODEL_CARD_MOUSE.md) · [example](examples/05_mouse_finetuned.py)
+**Fine-tuned mouse decoders.** Models for held-out mice of MTSD, Sensorium 2022 and Du et al. 2025, and for Allen Visual Coding and Sensorium 2023: [🤗&nbsp;neuroplato-mouse-finetuned](https://huggingface.co/NeuroPlato/neuroplato-mouse-finetuned) · `from_pretrained("NeuroPlato/neuroplato-mouse-finetuned", size="Sens22")` · [model card](docs/MODEL_CARD_MOUSE.md) · examples for [held-out mice](examples/05_mouse_finetuned.py) and [datasets](examples/06_mouse_datasets.py)
 
 ## Quickstart
 
@@ -217,8 +217,7 @@ neuroplato demo
 | Inference package, command line, [examples](examples/), tests | ✅ Available |
 | Offline replay and local demo | ✅ Available |
 | Model weights | ✅ [Hugging Face](https://huggingface.co/NeuroPlato/neuroplato-base) ([model zoo](#model-zoo)) |
-| Decoders fine-tuned on MTSD, Sensorium 2022 and Du et al. 2025 | ✅ [Hugging Face](https://huggingface.co/NeuroPlato/neuroplato-mouse-finetuned) ([model card](docs/MODEL_CARD_MOUSE.md)) |
-| Models fine-tuned on Allen Visual Coding and Sensorium 2023 | 🔜 Planned |
+| Mouse decoders fine-tuned on MTSD, Sensorium 2022, Du et al. 2025, Allen Visual Coding and Sensorium 2023 | ✅ [Hugging Face](https://huggingface.co/NeuroPlato/neuroplato-mouse-finetuned) ([model card](docs/MODEL_CARD_MOUSE.md)) |
 | Hosted demo | ✅ [Hugging Face](https://huggingface.co/spaces/NeuroPlato/NeuroPlato) |
 | Training code | 🗓️ After paper acceptance |
 
