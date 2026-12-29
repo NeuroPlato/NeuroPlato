@@ -38,12 +38,12 @@ Which image is this mouse looking at? These models read the visual system of a m
 
 ### A new dataset
 
-| Folder | Signal | Recordings | Training images | Test candidates | Top-1 | Top-5 | Single trial |
+| Folder | Signal | Mice | Training images | Test images | Top-1 | Top-5 | Single trial |
 |:--|:--|:--|--:|--:|--:|--:|--:|
-| `AllenVC/fold0/` … `fold5/` | Neuropixels spikes | 24 mice, one session each | 89–90 per fold | 19–20 images | **52.9%** | 90.4% | 27.7% |
-| `Sens23/` | Calcium imaging, video | 8 mice, 63,236 neurons | 2,528–2,720 segments | 48–312 segments | **41.7%** | 78.9% | 34.2% |
+| `AllenVC/` | Neuropixels spikes | 24 | 89–90 | 19–20 | **52.9%** | 90.4% | 27.7% |
+| `Sens23/` | Calcium imaging | 8 | 2,528–2,720 | 48–312 | **41.7%** | 78.9% | 34.2% |
 
-<sub>AllenVC: Allen Visual Coding Neuropixels, natural scenes; six models, one per image fold, so that each of the 118 images is tested once; scores are means over sessions and folds. Sens23: Sensorium 2023, segments of 1 s; training segments per mouse. The mice were part of fine-tuning; the test images and segments were not.</sub>
+<sub>AllenVC: Allen Visual Coding Neuropixels, natural scenes, one session per mouse; six models (`fold0` to `fold5`), one per image fold, so that each of the 118 images is tested once; scores are means over sessions and folds. Sens23: Sensorium 2023, natural video, 63,236 neurons; the images are segments of 1 s; training segments per mouse. The mice were part of fine-tuning; the test images and segments were not.</sub>
 
 ## Against other methods
 

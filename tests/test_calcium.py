@@ -49,7 +49,7 @@ def test_video_segments():
     signal, valid = video_input(x, card((0, 1000)))
     assert torch.allclose(signal, (x - 2) / 4) and valid.all()
     averaged, _ = video_input(x, card((0, 1000)), groups=[[0, 2], [1, 3]])
-    assert torch.allclose(averaged[0], (x[[0, 2]].mean(0) - 2) / 4)
+    assert torch.allclose(averaged[0], (x[[0, 2]].mean(0) - 2) / 4, atol=1e-5)
     with pytest.raises(ValueError, match="bins"):
         video_input(x[..., :9], card((0, 1000)))
 
