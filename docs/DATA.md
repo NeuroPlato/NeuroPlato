@@ -48,7 +48,7 @@ labels, from the individual's own recordings.
 | `alignment` | C × C | optional whitening matrix applied before the tokenizer (`neuroplato.euclidean_alignment`) |
 
 Spike cards describe sorted units: `sens_xyz` is (probe, 0, depth along the probe), with the depth standardised within the recording,
-`sens_kind` the area class. `NeuroPlato/neuroplato-xm` reads mouse spikes as `mua` instead (1 kHz, 200 samples, each 10-ms bin repeated).
+`sens_kind` the area class. NeuroPlato-XM (tag `v1-xm` of `NeuroPlato/neuroplato-base`) reads mouse spikes as `mua` instead (1 kHz, 200 samples, each 10-ms bin repeated).
 
 Calcium cards describe neurons: `sens_xyz` is the position in units of 300 µm (x and y centred on the field of view,
 the third coordinate the depth below the cortical surface, not centred), `sens_kind` is 2. The neurons are grouped into

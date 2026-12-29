@@ -14,6 +14,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - `MouseCalciumDecoder` and `examples/05_mouse_sensorium2022.py`. The Sensorium 2022 decoder of arXiv v1 stays available under tag `v1` of the code and, with `revision="v1"`, of the weights (`NeuroPlato/neuroplato-mouse-finetuned`, formerly `NeuroPlato/neuroplato-mouse-sensorium2022`).
 
 ### Changed
+- The NeuroPlato-XM weights moved from `NeuroPlato/neuroplato-xm` to tag `v1-xm` of `NeuroPlato/neuroplato-base`: `from_pretrained("NeuroPlato/neuroplato-base", revision="v1-xm")`.
 - Logo, results rings, local demo and screenshots use one colour per signal for all seven signals, as in the paper.
 
 ## [0.2.0] - 2026-12-26

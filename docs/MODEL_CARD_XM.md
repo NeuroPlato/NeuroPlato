@@ -21,14 +21,14 @@ NeuroPlato-XM is the cross-view variant of NeuroPlato ([arXiv:2612.24909](https:
 ```python
 import neuroplato as npl
 
-model = npl.NeuroPlato.from_pretrained("NeuroPlato/neuroplato-xm")
+model = npl.NeuroPlato.from_pretrained("NeuroPlato/neuroplato-base", revision="v1-xm")
 z = model.embed_brain(signal, source)                          # one recording
 z = model.embed_views([eeg, meg], [eeg_source, meg_source])    # several recordings of the same images, fused
 ```
 
 | Weights | Reads | Parameters |
 |:--|:--|--:|
-| [`NeuroPlato/neuroplato-xm`](https://huggingface.co/NeuroPlato/neuroplato-xm) | human EEG, MEG, fMRI; macaque multi-unit activity and LFP; mouse Neuropixels spikes and two-photon calcium imaging | 249,750,116 |
+| [`NeuroPlato/neuroplato-base`, tag `v1-xm`](https://huggingface.co/NeuroPlato/neuroplato-base/tree/v1-xm) | human EEG, MEG, fMRI; macaque multi-unit activity and LFP; mouse Neuropixels spikes and two-photon calcium imaging | 249,750,116 |
 
 ## Relation to the paper
 
@@ -60,7 +60,7 @@ Parameters by part: tokenizer and shared Transformer 189,915,532; read-out 12,59
 
 sha256: `model.safetensors` c99e8476e3f9e783b17bfe0a1056685db47bf5d95fa9d146c5bbd294bb98f989, `config.json` 10d32e35afef644fbb70adfe17af00f751465af8b19371055c801149b6428603.
 
-This repository holds the weights only. Source cards (`model.source(name)`), participant-specific fMRI projections and the per-neuron calcium rows of the training recordings are not included yet: describe a recording with your own `Source` (see [DATA.md](https://github.com/NeuroPlato/NeuroPlato/blob/main/docs/DATA.md)). A calcium recording without per-neuron rows uses the weights computed from the neuron descriptions, as the model was trained to do for neurons it had not seen.
+This tag holds the weights only. Source cards (`model.source(name)`), participant-specific fMRI projections and the per-neuron calcium rows of the training recordings are not included yet: describe a recording with your own `Source` (see [DATA.md](https://github.com/NeuroPlato/NeuroPlato/blob/main/docs/DATA.md)). A calcium recording without per-neuron rows uses the weights computed from the neuron descriptions, as the model was trained to do for neurons it had not seen.
 
 ## Numerical check
 
@@ -76,4 +76,4 @@ The intended use, the limits on new individuals, response scale and distribution
 
 ## License and credit
 
-The inference code is released under the [MIT + NO CLAUDE License (MITNC-1.0)](https://github.com/NeuroPlato/NeuroPlato/blob/main/LICENSE); these weights are released under the [MIT + NO CLAUDE License (MITNC-1.0)](https://huggingface.co/NeuroPlato/neuroplato-xm/blob/main/LICENSE). The training datasets keep their own terms; see the [base model card](https://github.com/NeuroPlato/NeuroPlato/blob/main/docs/MODEL_CARD_V1.md) and the paper for the list. Please cite [arXiv:2612.24909](https://arxiv.org/abs/2612.24909).
+The inference code is released under the [MIT + NO CLAUDE License (MITNC-1.0)](https://github.com/NeuroPlato/NeuroPlato/blob/main/LICENSE); these weights are released under the [MIT + NO CLAUDE License (MITNC-1.0)](https://huggingface.co/NeuroPlato/neuroplato-base/blob/v1-xm/LICENSE). The training datasets keep their own terms; see the [base model card](https://github.com/NeuroPlato/NeuroPlato/blob/main/docs/MODEL_CARD_V1.md) and the paper for the list. Please cite [arXiv:2612.24909](https://arxiv.org/abs/2612.24909).
