@@ -23,13 +23,13 @@ Which image is this mouse looking at? These three models read the visual cortex 
 
 ## Models
 
-| Folder | Dataset | Signal | Held-out mouse | Training images | Test images | Top-1 | Top-5 | Top-1, single trial |
-|:--|:--|:--|:--|--:|--:|--:|--:|--:|
-| `Sens22/` | Sensorium 2022 | Two-photon calcium imaging | 23964, 8,098 neurons | 2,793 | 100 | **97.0%** | 100.0% | 67.4% |
-| `Du25/` | Du et al. 2025 | Two-photon calcium imaging | FX20, 2,746 neurons | 33,097 | 500 | **92.8%** | 99.2% | 61.9% |
-| `MTSD/` | Mouse THINGS Spiking Dataset | Neuropixels spikes | One mouse, 16 recordings | 1,760 | 100 | **66.9%** | 94.1% | 21.1% |
+| Folder | Signal | Held-out mouse | Training images | Test images | Top-1 | Top-5 | Single trial |
+|:--|:--|:--|--:|--:|--:|--:|--:|
+| `Sens22/` | Calcium imaging | 23964, 8,098 neurons | 2,793 | 100 | **97.0%** | 100.0% | 67.4% |
+| `Du25/` | Calcium imaging | FX20, 2,746 neurons | 33,097 | 500 | **92.8%** | 99.2% | 61.9% |
+| `MTSD/` | Neuropixels spikes | One mouse, 16 recordings | 1,760 | 100 | **66.9%** | 94.1% | 21.1% |
 
-<sub>Top-1 and top-5: responses averaged over the repetitions of each test image. Single trial: one presentation at a time. MTSD: mean of the 16 recordings, from two visual areas on eight days; training images per recording.</sub>
+<sub>Sens22: Sensorium 2022 · Du25: Du et al. 2025 · MTSD: Mouse THINGS Spiking Dataset. Top-1 and top-5: responses averaged over the repetitions of each test image. Single trial: top-1 from one presentation at a time. MTSD: mean of the 16 recordings, from two visual areas on eight days; training images per recording.</sub>
 
 ## Against other methods
 
