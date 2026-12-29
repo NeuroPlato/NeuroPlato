@@ -41,7 +41,12 @@
 
 ## News
 
-- **2026-12-26** · 🧠 **v2**: one model for all seven signals, in [four sizes](https://huggingface.co/NeuroPlato/neuroplato-base), with a new [live demo](https://huggingface.co/spaces/NeuroPlato/NeuroPlato).
+- <details><summary><b>2026-12-28</b> · 📄 <b><a href="https://arxiv.org/abs/2612.24909v2">Paper v2</a></b> on arXiv: all seven signals trained together · <b>what's new</b></summary><ul>
+  <li>🧠 <b>Seven signals, one backbone.</b> Mouse spikes and calcium imaging join human and macaque data.</li>
+  <li>🔗 <b>Better encoding on THINGS-fMRI.</b> Image-to-brain prediction: 44.3% (fMRI only) → 63.5% (all signals).</li>
+  <li>🐭 <b>Mouse spikes add to human MEG.</b> Top-1 image retrieval among 100 images: 69.8% → 77.9%.</li>
+  </ul></details>
+- **2026-12-26** · 📦 **Code and weights v2** in [four sizes](https://huggingface.co/NeuroPlato/neuroplato-base), with a [live demo](https://huggingface.co/spaces/NeuroPlato/NeuroPlato)
 - **2026-12-16** · 🚀 First release of code and weights: [`v1`](https://github.com/NeuroPlato/NeuroPlato/tree/v1)
 - **2026-12-15** · 📄 Paper on [arXiv](https://arxiv.org/abs/2612.24909)
 
