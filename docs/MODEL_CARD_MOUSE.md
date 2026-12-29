@@ -25,7 +25,7 @@ license_link: LICENSE
   </p>
 </div>
 
-Which image is this mouse looking at? This model reads the activity of thousands of neurons in mouse primary visual cortex (two-photon calcium imaging) and picks the seen image out of 100 candidates. It is the NeuroPlato decoder behind the Sensorium 2022 result of Fig. 5 of the paper.
+Which image is this mouse looking at? This model reads the activity of thousands of neurons in mouse primary visual cortex (two-photon calcium imaging) and picks the seen image out of 100 candidates. It is the NeuroPlato decoder behind the Sensorium 2022 result in Fig. 5 of [arXiv v1](https://arxiv.org/abs/2612.24909v1). arXiv v2 uses a different decoder, which reaches 86.9%.
 
 <table>
 <tr>

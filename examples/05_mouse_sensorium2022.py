@@ -1,8 +1,8 @@
-"""Reproduce the Sensorium 2022 decoding result of the paper (arXiv 2612.24909, Fig. 5) from the official data.
+"""Reproduce the Sensorium 2022 decoding result of the paper (arXiv 2612.24909v1, Fig. 5) from the official data.
 
 For every recording of the decoder: standardise the responses with the decoder's training statistics, average the
 repetitions of each of the 100 test images, embed them, embed the 100 test images, and identify each image among the
-100 (top-1, cosine similarity). The paper's number is the mean over the four training mice (92.2 %).
+100 (top-1, cosine similarity). The number in arXiv v1 is the mean over the four training mice (92.2 %).
 
 Data: the five "pretraining" recordings of Sensorium 2022 (Willeke et al. 2022) with released test responses,
 static<mouse>-<session>-<scan>-GrayImageNet-94c6ff995dac583098847cfecd43e7b6.zip, from https://gin.g-node.org/cajal/Sensorium2022
@@ -114,7 +114,7 @@ def main():
               f"repetitions; training statistics vs card: rel. dev. mean {dmu:.1e}, std {dsd:.1e})  [{time.time() - t0:.0f} s]", flush=True)
     train = [r["top1"] for r in results.values() if r["role"] == "train"]
     if train:
-        print(f"mean over the {len(train)} training mice: {100 * np.mean(train):.2f} %  (paper: 92.2 %; precision {'paper' if paper else 'float32'})")
+        print(f"mean over the {len(train)} training mice: {100 * np.mean(train):.2f} %  (arXiv v1: 92.2 %; precision {'paper' if paper else 'float32'})")
     if a.out:
         Path(a.out).write_text(json.dumps(dict(results=results, mean_train=float(np.mean(train)) if train else None), indent=1))
 
