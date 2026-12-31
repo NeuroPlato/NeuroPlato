@@ -13,6 +13,8 @@ requires-python = ">=3.10"
 authors = [
   { name = "Dongyang Li" },
   { name = "Fan Ye" },
+  { name = "Zimo Zhangren" },
+  { name = "Ying Zhou" },
   { name = "Liyuan Wang" },
   { name = "Xiaoxuan Jia" },
 ]

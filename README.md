@@ -9,6 +9,8 @@
   <p>
     <b>Dongyang Li</b><sup>1,3,4</sup> &nbsp;·&nbsp;
     <b>Fan Ye</b><sup>1,3,4</sup> &nbsp;·&nbsp;
+    <b>Zimo Zhangren</b><sup>1,3,4</sup> &nbsp;·&nbsp;
+    <b>Ying Zhou</b><sup>1,3,4</sup> &nbsp;·&nbsp;
     <b>Liyuan Wang</b><sup>2,3,&#42;</sup> &nbsp;·&nbsp;
     <b>Xiaoxuan Jia</b><sup>1,3,4,&#42;</sup>
   </p>
@@ -248,7 +250,7 @@ Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) and the [chang
 ```bibtex
 @article{neuroplato,
   title   = {A foundation model of visual brain activity across modalities and species},
-  author  = {Li, Dongyang and Ye, Fan and Wang, Liyuan and Jia, Xiaoxuan},
+  author  = {Li, Dongyang and Ye, Fan and Zhangren, Zimo and Zhou, Ying and Wang, Liyuan and Jia, Xiaoxuan},
   journal = {arXiv preprint arXiv:2612.24909},
   year    = {2026},
   url     = {https://arxiv.org/abs/2612.24909}

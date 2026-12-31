@@ -165,7 +165,7 @@ Weights and code: [MIT + NO CLAUDE License (MITNC-1.0)](https://huggingface.co/N
 ```bibtex
 @article{neuroplato,
   title   = {A foundation model of visual brain activity across modalities and species},
-  author  = {Li, Dongyang and Ye, Fan and Wang, Liyuan and Jia, Xiaoxuan},
+  author  = {Li, Dongyang and Ye, Fan and Zhangren, Zimo and Zhou, Ying and Wang, Liyuan and Jia, Xiaoxuan},
   journal = {arXiv preprint arXiv:2612.24909},
   year    = {2026},
   url     = {https://arxiv.org/abs/2612.24909}

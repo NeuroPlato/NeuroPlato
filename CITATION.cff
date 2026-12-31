@@ -10,6 +10,10 @@ authors:
     given-names: Dongyang
   - family-names: Ye
     given-names: Fan
+  - family-names: Zhangren
+    given-names: Zimo
+  - family-names: Zhou
+    given-names: Ying
   - family-names: Wang
     given-names: Liyuan
   - family-names: Jia
@@ -30,6 +34,10 @@ preferred-citation:
       given-names: Dongyang
     - family-names: Ye
       given-names: Fan
+    - family-names: Zhangren
+      given-names: Zimo
+    - family-names: Zhou
+      given-names: Ying
     - family-names: Wang
       given-names: Liyuan
     - family-names: Jia
