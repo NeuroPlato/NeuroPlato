@@ -27,6 +27,10 @@
   </p>
 
   <p>
+    <sub>In the news</sub>&nbsp;&nbsp;<a href="https://mp.weixin.qq.com/s/ampTJaYJT4JbEDxstnb2Xw"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/press/jiqizhixin-dark.png"><img src="assets/press/jiqizhixin.png" height="28" align="middle" alt="机器之心 (Synced): article on NeuroPlato, in Chinese"></picture></a>
+  </p>
+
+  <p>
     <a href="#results">Results</a> ·
     <a href="#model-zoo">Model zoo</a> ·
     <a href="#quickstart">Quickstart</a> ·
@@ -43,6 +47,7 @@
 
 ## News
 
+- **2026-12-30** · 📰 Featured by [机器之心 (Synced)](https://mp.weixin.qq.com/s/ampTJaYJT4JbEDxstnb2Xw), in Chinese
 - <details><summary><b>2026-12-28</b> · 📄 <b><a href="https://arxiv.org/abs/2612.24909v2">Paper v2</a></b> on arXiv: all seven signals trained together · <b>what's new</b></summary><ul>
   <li>🧠 <b>Seven signals, one backbone.</b> Mouse spikes and calcium imaging join human and macaque data.</li>
   <li>🔗 <b>Better encoding on THINGS-fMRI.</b> Image-to-brain prediction: 44.3% (fMRI only) → 63.5% (all signals).</li>
